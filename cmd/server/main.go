@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"crypto/tls"
 	"log/slog"
 	"os"
 
@@ -60,6 +61,7 @@ func main() {
 	rdb := redis.NewClient(&redis.Options{
 		Addr:     cfg.redis.addr,
 		Password: cfg.redis.password,
+		TLSConfig: &tls.Config{}, 
 	})
 	if err := rdb.Ping(ctx).Err(); err != nil {
 		logger.Error("unable to connect to redis", "error", err)
