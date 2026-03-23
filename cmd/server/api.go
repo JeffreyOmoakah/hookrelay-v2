@@ -181,7 +181,6 @@ func (app *application) mount() http.Handler {
             r.Post("/", endpointHandler.Create)
             r.Delete("/{id}", endpointHandler.Delete)
             r.Get("/{id}/events", eventHandler.ListByEndpoint)
-            r.Get("/{id}/stream", sseHandler.Stream)
     
             // Dual-auth: session OR API key — override the group middleware inline
             r.With(apiKeyMW.EitherAuth).Post("/{id}/run-all", scenarioHandler.RunAll)
@@ -206,6 +205,9 @@ func (app *application) mount() http.Handler {
             r.Delete("/{id}", apiKeyHandler.Revoke)
         })
     })
+
+    // SSE stream — outside timeout middleware, auth only
+    r.With(authMW.RequireAuth).Get("/api/v1/endpoints/{id}/stream", sseHandler.Stream)
 
     // Billing checkout — session auth required
     r.Route("/billing", func(r chi.Router) {
@@ -250,7 +252,7 @@ func (app *application) run(h http.Handler) error {
         Addr:         app.config.addr,
         Handler:      h,
         ReadTimeout:  10 * time.Second,
-        WriteTimeout: 30 * time.Second,
+        WriteTimeout: 0, // disabled — SSE streams need unlimited write time
         IdleTimeout:  time.Minute,
     }
 

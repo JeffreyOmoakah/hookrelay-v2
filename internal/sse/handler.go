@@ -37,7 +37,10 @@ func (h *Handler) Stream(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "text/event-stream")
 	w.Header().Set("Cache-Control", "no-cache")
 	w.Header().Set("Connection", "keep-alive")
-	w.Header().Set("X-Accel-Buffering", "no") // disable nginx buffering
+	w.Header().Set("X-Accel-Buffering", "no") // disable nginx/proxy buffering
+
+	// Flush headers immediately so the client knows the stream is open
+	flusher.Flush()
 
 	ch, unsub := h.broker.Subscribe(endpointID)
 	defer unsub()
