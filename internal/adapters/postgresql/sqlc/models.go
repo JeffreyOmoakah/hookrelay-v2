@@ -35,7 +35,7 @@ type Event struct {
 	EndpointID pgtype.UUID        `json:"endpoint_id"`
 	Method     string             `json:"method"`
 	Headers    json.RawMessage    `json:"headers"`
-	Body       []byte             `json:"body"`
+	Body       json.RawMessage    `json:"body"`
 	RawBody    pgtype.Text        `json:"raw_body"`
 	SourceIp   string             `json:"source_ip"`
 }
@@ -46,7 +46,7 @@ type Replay struct {
 	UpdatedAt    pgtype.Timestamptz `json:"updated_at"`
 	EventID      pgtype.UUID        `json:"event_id"`
 	TargetUrl    string             `json:"target_url"`
-	ModifiedBody []byte             `json:"modified_body"`
+	ModifiedBody json.RawMessage    `json:"modified_body"`
 	Status       string             `json:"status"`
 	StatusCode   pgtype.Int4        `json:"status_code"`
 	ResponseBody pgtype.Text        `json:"response_body"`

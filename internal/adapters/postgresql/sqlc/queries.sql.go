@@ -536,7 +536,7 @@ type GetEventByIDRow struct {
 	EndpointID pgtype.UUID        `json:"endpoint_id"`
 	Method     string             `json:"method"`
 	Headers    json.RawMessage    `json:"headers"`
-	Body       []byte             `json:"body"`
+	Body       json.RawMessage    `json:"body"`
 	RawBody    pgtype.Text        `json:"raw_body"`
 	SourceIp   string             `json:"source_ip"`
 	ReceivedAt pgtype.Timestamptz `json:"received_at"`
@@ -576,7 +576,7 @@ type GetEventByIDAndEndpointIDRow struct {
 	EndpointID pgtype.UUID        `json:"endpoint_id"`
 	Method     string             `json:"method"`
 	Headers    json.RawMessage    `json:"headers"`
-	Body       []byte             `json:"body"`
+	Body       json.RawMessage    `json:"body"`
 	RawBody    pgtype.Text        `json:"raw_body"`
 	SourceIp   string             `json:"source_ip"`
 	ReceivedAt pgtype.Timestamptz `json:"received_at"`
@@ -611,7 +611,7 @@ type GetReplayByIDRow struct {
 	ID           pgtype.UUID        `json:"id"`
 	EventID      pgtype.UUID        `json:"event_id"`
 	TargetUrl    string             `json:"target_url"`
-	ModifiedBody []byte             `json:"modified_body"`
+	ModifiedBody json.RawMessage    `json:"modified_body"`
 	Status       string             `json:"status"`
 	StatusCode   pgtype.Int4        `json:"status_code"`
 	ResponseBody pgtype.Text        `json:"response_body"`
@@ -792,7 +792,7 @@ type InsertEventParams struct {
 	EndpointID pgtype.UUID     `json:"endpoint_id"`
 	Method     string          `json:"method"`
 	Headers    json.RawMessage `json:"headers"`
-	Body       []byte          `json:"body"`
+	Body       json.RawMessage `json:"body"`
 	RawBody    pgtype.Text     `json:"raw_body"`
 	SourceIp   string          `json:"source_ip"`
 }
@@ -833,9 +833,9 @@ RETURNING id, created_at, updated_at, event_id, target_url, modified_body, statu
 `
 
 type InsertReplayParams struct {
-	EventID      pgtype.UUID `json:"event_id"`
-	TargetUrl    string      `json:"target_url"`
-	ModifiedBody []byte      `json:"modified_body"`
+	EventID      pgtype.UUID     `json:"event_id"`
+	TargetUrl    string          `json:"target_url"`
+	ModifiedBody json.RawMessage `json:"modified_body"`
 }
 
 func (q *Queries) InsertReplay(ctx context.Context, arg InsertReplayParams) (Replay, error) {
@@ -966,7 +966,7 @@ type ListEventsByEndpointIDRow struct {
 	EndpointID pgtype.UUID        `json:"endpoint_id"`
 	Method     string             `json:"method"`
 	Headers    json.RawMessage    `json:"headers"`
-	Body       []byte             `json:"body"`
+	Body       json.RawMessage    `json:"body"`
 	RawBody    pgtype.Text        `json:"raw_body"`
 	SourceIp   string             `json:"source_ip"`
 	ReceivedAt pgtype.Timestamptz `json:"received_at"`
@@ -1020,7 +1020,7 @@ type ListReplaysByEventIDRow struct {
 	ID           pgtype.UUID        `json:"id"`
 	EventID      pgtype.UUID        `json:"event_id"`
 	TargetUrl    string             `json:"target_url"`
-	ModifiedBody []byte             `json:"modified_body"`
+	ModifiedBody json.RawMessage    `json:"modified_body"`
 	Status       string             `json:"status"`
 	StatusCode   pgtype.Int4        `json:"status_code"`
 	ResponseBody pgtype.Text        `json:"response_body"`
@@ -1294,12 +1294,12 @@ RETURNING id, created_at, updated_at, endpoint_id, name, description, payload, h
 `
 
 type UpdateScenarioParams struct {
-	Name        pgtype.Text `json:"name"`
-	Description pgtype.Text `json:"description"`
-	Payload     []byte      `json:"payload"`
-	Headers     []byte      `json:"headers"`
-	ID          pgtype.UUID `json:"id"`
-	EndpointID  pgtype.UUID `json:"endpoint_id"`
+	Name        pgtype.Text     `json:"name"`
+	Description pgtype.Text     `json:"description"`
+	Payload     json.RawMessage `json:"payload"`
+	Headers     json.RawMessage `json:"headers"`
+	ID          pgtype.UUID     `json:"id"`
+	EndpointID  pgtype.UUID     `json:"endpoint_id"`
 }
 
 func (q *Queries) UpdateScenario(ctx context.Context, arg UpdateScenarioParams) (Scenario, error) {
