@@ -38,7 +38,14 @@ func (h *handler) Signup(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	json.Write(w, http.StatusCreated, newUser)
+	// Return safe response — never expose password hash
+	json.Write(w, http.StatusCreated, map[string]any{
+		"id":         newUser.ID,
+		"name":       newUser.Name,
+		"email":      newUser.Email,
+		"plan":       newUser.Plan,
+		"created_at": newUser.CreatedAt,
+	})
 }
 
 func (h *handler) Login(w http.ResponseWriter, r *http.Request) {

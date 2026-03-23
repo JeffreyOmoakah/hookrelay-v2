@@ -8,6 +8,7 @@ import (
 
 	"github.com/JeffreyOmoakah/hookrelay-v2.git/internal/pkg/env"
 	"github.com/hibiken/asynq"
+	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/joho/godotenv"
 	"github.com/redis/go-redis/v9"
@@ -48,8 +49,15 @@ func main() {
 	logger := slog.New(slog.NewJSONHandler(os.Stdout, nil))
 	slog.SetDefault(logger)
 
-	// Postgres pool
-	pool, err := pgxpool.New(ctx, cfg.db.dsn)
+	// Postgres pool — use simple protocol for PgBouncer/Render compatibility
+	poolCfg, err := pgxpool.ParseConfig(cfg.db.dsn)
+	if err != nil {
+		logger.Error("unable to parse database URL", "error", err)
+		os.Exit(1)
+	}
+	poolCfg.ConnConfig.DefaultQueryExecMode = pgx.QueryExecModeSimpleProtocol
+
+	pool, err := pgxpool.NewWithConfig(ctx, poolCfg)
 	if err != nil {
 		logger.Error("unable to connect to database pool", "error", err)
 		os.Exit(1)
