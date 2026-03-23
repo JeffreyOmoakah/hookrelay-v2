@@ -81,7 +81,8 @@ func (app *application) mount() http.Handler {
     r.Use(cors.Handler(cors.Options{
         AllowedOrigins:   []string{app.config.frontendURL, "http://localhost:3000"},
         AllowedMethods:   []string{"GET", "POST", "PUT", "DELETE", "OPTIONS"},
-        AllowedHeaders:   []string{"Accept", "Authorization", "Content-Type"},
+        AllowedHeaders:   []string{"Accept", "Authorization", "Content-Type", "Cookie"},
+        ExposedHeaders:   []string{"Set-Cookie"},
         AllowCredentials: true,
         MaxAge:           300,
     }))
@@ -162,7 +163,14 @@ func (app *application) mount() http.Handler {
     r.Post("/billing/polar-webhook", billingHandler.PolarWebhook)
     r.Post("/billing/flutterwave-webhook", billingHandler.FlutterwaveWebhook)
 
-    // Auth routes
+    // Auth routes — public, no middleware
+    r.Route("/v1/auth", func(r chi.Router) {
+        r.Post("/signup", userHandler.Signup)
+        r.Post("/login", userHandler.Login)
+        r.Delete("/logout", userHandler.Logout)
+    })
+
+    // Session-authenticated API
     r.Route("/api/v1", func(r chi.Router) {
         r.Use(authMW.RequireAuth)
     

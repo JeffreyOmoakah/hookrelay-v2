@@ -62,9 +62,9 @@ func (h *handler) Login(w http.ResponseWriter, r *http.Request) {
 	http.SetCookie(w, &http.Cookie{
 		Name:     "session_id",
 		Value:    sessionID,
-		HttpOnly: true,                    // JS cannot read this
-		Secure:   true,                    // HTTPS only
-		SameSite: http.SameSiteStrictMode, // blocks CSRF
+		HttpOnly: true,
+		Secure:   true,
+		SameSite: http.SameSiteNoneMode, // required for cross-origin frontend
 		Path:     "/",
 		MaxAge:   int(sessionTTL.Seconds()), // 30 days, matches Redis TTL
 	})
@@ -96,7 +96,7 @@ func (h *handler) Logout(w http.ResponseWriter, r *http.Request) {
 		Value:    "",
 		HttpOnly: true,
 		Secure:   true,
-		SameSite: http.SameSiteStrictMode,
+		SameSite: http.SameSiteNoneMode,
 		Path:     "/",
 		MaxAge:   -1, // tells browser to delete it immediately
 	})

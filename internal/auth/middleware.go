@@ -38,7 +38,7 @@ func (m *Middleware) RequireAuth(next http.Handler) http.Handler {
 				Value:    "",
 				HttpOnly: true,
 				Secure:   true,
-				SameSite: http.SameSiteStrictMode,
+				SameSite: http.SameSiteNoneMode,
 				Path:     "/",
 				MaxAge:   -1,
 			})

@@ -46,20 +46,21 @@ async function request<T>(
   return res.json()
 }
 
-// Auth
+// Auth — backend routes: /v1/auth/signup, /v1/auth/login, /v1/auth/logout, /api/v1/me
 export const auth = {
   register: (body: RegisterRequest) =>
-    request<UserResponse>("/auth/register", {
+    request<UserResponse>("/v1/auth/signup", {
       method: "POST",
       body: JSON.stringify(body),
     }),
   login: (body: LoginRequest) =>
-    request<UserResponse>("/auth/login", {
+    request<{ message: string }>("/v1/auth/login", {
       method: "POST",
       body: JSON.stringify(body),
     }),
-  logout: () => request<void>("/auth/logout", { method: "POST" }),
-  me: () => request<UserResponse>("/auth/me"),
+  logout: () =>
+    request<void>("/v1/auth/logout", { method: "DELETE" }),
+  me: () => request<UserResponse>("/api/v1/me"),
 }
 
 // Endpoints
@@ -138,6 +139,6 @@ export const apiKeys = {
 
 // Billing
 export const billing = {
-  checkout: (plan: string) =>
-    request<{ url: string }>(`/billing/checkout?plan=${plan}`),
+  checkout: (plan: string, provider: "polar" | "flutterwave" = "polar") =>
+    request<{ url: string }>(`/billing/checkout?plan=${plan}&provider=${provider}`),
 }
