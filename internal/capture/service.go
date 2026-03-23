@@ -10,6 +10,7 @@ import (
 	"strings"
 
 	repo "github.com/JeffreyOmoakah/hookrelay-v2.git/internal/adapters/postgresql/sqlc"
+	"github.com/JeffreyOmoakah/hookrelay-v2.git/internal/billing"
 	"github.com/JeffreyOmoakah/hookrelay-v2.git/internal/sse"
 	"github.com/jackc/pgx/v5/pgtype"
 )
@@ -17,6 +18,7 @@ import (
 var (
 	ErrEndpointNotFound = errors.New("endpoint not found")
 	ErrBodyTooLarge     = errors.New("request body exceeds 1MB limit")
+	ErrQuotaExceeded    = errors.New("monthly event quota exceeded for your plan")
 )
 
 const maxBodySize = 1 << 20 // 1MB
@@ -36,6 +38,18 @@ func (s *Service) Capture(ctx context.Context, slug string, r *http.Request) (*C
 	endpoint, err := s.repo.GetEndpointBySlug(ctx, slug)
 	if err != nil {
 		return nil, ErrEndpointNotFound
+	}
+
+	// 1b. Enforce events-per-month quota
+	user, err := s.repo.GetUserByID(ctx, endpoint.UserID)
+	if err == nil {
+		limits := billing.GetLimits(user.Plan)
+		if limits.EventsPerMonth != -1 {
+			count, err := s.repo.CountEventsThisMonthByUserID(ctx, endpoint.UserID)
+			if err == nil && int(count) >= limits.EventsPerMonth {
+				return nil, ErrQuotaExceeded
+			}
+		}
 	}
 
 	// 2. Read body with 1MB hard limit

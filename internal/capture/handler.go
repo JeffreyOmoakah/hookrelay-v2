@@ -32,6 +32,10 @@ func (h *Handler) Capture(w http.ResponseWriter, r *http.Request) {
 			http.Error(w, "request body too large", http.StatusRequestEntityTooLarge)
 			return
 		}
+		if errors.Is(err, ErrQuotaExceeded) {
+			http.Error(w, "monthly event quota exceeded", http.StatusTooManyRequests)
+			return
+		}
 		// For all other errors: still return 200 to sender, log internally
 		h.logger.Error("capture failed", "slug", slug, "error", err)
 	}
