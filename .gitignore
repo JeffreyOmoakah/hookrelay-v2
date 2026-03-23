@@ -2,3 +2,5 @@ bin/
 .DS_store
 server 
 cookies.txt 
+hookrelay-frontend-prd.md
+prd.md
