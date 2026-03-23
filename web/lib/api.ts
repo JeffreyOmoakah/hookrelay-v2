@@ -1,0 +1,143 @@
+import type {
+  UserResponse,
+  RegisterRequest,
+  LoginRequest,
+  EndpointResponse,
+  CreateEndpointRequest,
+  EventResponse,
+  ReplayResponse,
+  ReplayRequest,
+  ScenarioResponse,
+  CreateScenarioRequest,
+  RunScenarioRequest,
+  ScenarioRunResult,
+  BulkRunResult,
+  APIKeyListItem,
+  CreateKeyResponse,
+  CreateKeyRequest,
+} from "@/types/api"
+
+const BASE = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8080"
+
+async function request<T>(
+  path: string,
+  options?: RequestInit
+): Promise<T> {
+  const res = await fetch(`${BASE}${path}`, {
+    ...options,
+    credentials: "include",
+    headers: {
+      "Content-Type": "application/json",
+      ...options?.headers,
+    },
+  })
+
+  if (res.status === 401) {
+    window.location.href = "/auth/login"
+    throw new Error("Unauthorized")
+  }
+
+  if (!res.ok) {
+    const body = await res.json().catch(() => ({}))
+    throw new Error(body.error ?? `Request failed: ${res.status}`)
+  }
+
+  if (res.status === 204) return undefined as T
+  return res.json()
+}
+
+// Auth
+export const auth = {
+  register: (body: RegisterRequest) =>
+    request<UserResponse>("/auth/register", {
+      method: "POST",
+      body: JSON.stringify(body),
+    }),
+  login: (body: LoginRequest) =>
+    request<UserResponse>("/auth/login", {
+      method: "POST",
+      body: JSON.stringify(body),
+    }),
+  logout: () => request<void>("/auth/logout", { method: "POST" }),
+  me: () => request<UserResponse>("/auth/me"),
+}
+
+// Endpoints
+export const endpoints = {
+  list: () => request<EndpointResponse[]>("/api/v1/endpoints"),
+  create: (body: CreateEndpointRequest) =>
+    request<EndpointResponse>("/api/v1/endpoints", {
+      method: "POST",
+      body: JSON.stringify(body),
+    }),
+  delete: (id: string) =>
+    request<void>(`/api/v1/endpoints/${id}`, { method: "DELETE" }),
+}
+
+// Events
+export const events = {
+  list: (endpointId: string, limit = 50, offset = 0) =>
+    request<EventResponse[]>(
+      `/api/v1/endpoints/${endpointId}/events?limit=${limit}&offset=${offset}`
+    ),
+  get: (id: string) => request<EventResponse>(`/api/v1/events/${id}`),
+}
+
+// Replays
+export const replays = {
+  enqueue: (eventId: string, body: ReplayRequest) =>
+    request<ReplayResponse>(`/api/v1/events/${eventId}/replay`, {
+      method: "POST",
+      body: JSON.stringify(body),
+    }),
+  list: (eventId: string) =>
+    request<ReplayResponse[]>(`/api/v1/events/${eventId}/replays`),
+}
+
+// Scenarios
+export const scenarios = {
+  create: (body: CreateScenarioRequest) =>
+    request<ScenarioResponse>("/api/v1/scenarios", {
+      method: "POST",
+      body: JSON.stringify(body),
+    }),
+  list: (endpointId: string) =>
+    request<ScenarioResponse[]>(
+      `/api/v1/endpoints/${endpointId}/scenarios`
+    ),
+  run: (id: string, body: RunScenarioRequest) =>
+    request<ScenarioRunResult>(`/api/v1/scenarios/${id}/run`, {
+      method: "POST",
+      body: JSON.stringify(body),
+    }),
+  runAll: (
+    endpointId: string,
+    body: RunScenarioRequest,
+    apiKey?: string
+  ) =>
+    request<BulkRunResult>(`/api/v1/endpoints/${endpointId}/run-all`, {
+      method: "POST",
+      body: JSON.stringify(body),
+      headers: apiKey ? { Authorization: `Bearer ${apiKey}` } : undefined,
+    }),
+  delete: (id: string) =>
+    request<void>(`/api/v1/scenarios/${id}`, { method: "DELETE" }),
+}
+
+// API Keys
+export const apiKeys = {
+  list: () => request<APIKeyListItem[]>("/api/v1/keys"),
+  create: (body: CreateKeyRequest) =>
+    request<CreateKeyResponse>("/api/v1/keys", {
+      method: "POST",
+      body: JSON.stringify(body),
+    }),
+  revoke: (id: string) =>
+    request<void>(`/api/v1/keys/${id}`, { method: "DELETE" }),
+}
+
+// Billing
+export const billing = {
+  checkout: (plan: string) =>
+    request<{ url: string }>(`/billing/checkout?plan=${plan}`),
+}
