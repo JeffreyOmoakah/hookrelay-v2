@@ -5,6 +5,8 @@
 package repo
 
 import (
+	"encoding/json"
+
 	"github.com/jackc/pgx/v5/pgtype"
 )
 
@@ -32,7 +34,7 @@ type Event struct {
 	ReceivedAt pgtype.Timestamptz `json:"received_at"`
 	EndpointID pgtype.UUID        `json:"endpoint_id"`
 	Method     string             `json:"method"`
-	Headers    []byte             `json:"headers"`
+	Headers    json.RawMessage    `json:"headers"`
 	Body       []byte             `json:"body"`
 	RawBody    pgtype.Text        `json:"raw_body"`
 	SourceIp   string             `json:"source_ip"`
@@ -59,8 +61,8 @@ type Scenario struct {
 	EndpointID  pgtype.UUID        `json:"endpoint_id"`
 	Name        string             `json:"name"`
 	Description string             `json:"description"`
-	Payload     []byte             `json:"payload"`
-	Headers     []byte             `json:"headers"`
+	Payload     json.RawMessage    `json:"payload"`
+	Headers     json.RawMessage    `json:"headers"`
 }
 
 type User struct {

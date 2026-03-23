@@ -7,6 +7,7 @@ package repo
 
 import (
 	"context"
+	"encoding/json"
 
 	"github.com/jackc/pgx/v5/pgtype"
 )
@@ -164,11 +165,11 @@ RETURNING id, created_at, updated_at, endpoint_id, name, description, payload, h
 `
 
 type CreateScenarioParams struct {
-	EndpointID  pgtype.UUID `json:"endpoint_id"`
-	Name        string      `json:"name"`
-	Description string      `json:"description"`
-	Payload     []byte      `json:"payload"`
-	Headers     []byte      `json:"headers"`
+	EndpointID  pgtype.UUID     `json:"endpoint_id"`
+	Name        string          `json:"name"`
+	Description string          `json:"description"`
+	Payload     json.RawMessage `json:"payload"`
+	Headers     json.RawMessage `json:"headers"`
 }
 
 func (q *Queries) CreateScenario(ctx context.Context, arg CreateScenarioParams) (Scenario, error) {
@@ -534,7 +535,7 @@ type GetEventByIDRow struct {
 	ID         pgtype.UUID        `json:"id"`
 	EndpointID pgtype.UUID        `json:"endpoint_id"`
 	Method     string             `json:"method"`
-	Headers    []byte             `json:"headers"`
+	Headers    json.RawMessage    `json:"headers"`
 	Body       []byte             `json:"body"`
 	RawBody    pgtype.Text        `json:"raw_body"`
 	SourceIp   string             `json:"source_ip"`
@@ -574,7 +575,7 @@ type GetEventByIDAndEndpointIDRow struct {
 	ID         pgtype.UUID        `json:"id"`
 	EndpointID pgtype.UUID        `json:"endpoint_id"`
 	Method     string             `json:"method"`
-	Headers    []byte             `json:"headers"`
+	Headers    json.RawMessage    `json:"headers"`
 	Body       []byte             `json:"body"`
 	RawBody    pgtype.Text        `json:"raw_body"`
 	SourceIp   string             `json:"source_ip"`
@@ -651,8 +652,8 @@ type GetScenarioByIDRow struct {
 	EndpointID  pgtype.UUID        `json:"endpoint_id"`
 	Name        string             `json:"name"`
 	Description string             `json:"description"`
-	Payload     []byte             `json:"payload"`
-	Headers     []byte             `json:"headers"`
+	Payload     json.RawMessage    `json:"payload"`
+	Headers     json.RawMessage    `json:"headers"`
 	CreatedAt   pgtype.Timestamptz `json:"created_at"`
 	UpdatedAt   pgtype.Timestamptz `json:"updated_at"`
 }
@@ -691,8 +692,8 @@ type GetScenarioByIDAndEndpointIDRow struct {
 	EndpointID  pgtype.UUID        `json:"endpoint_id"`
 	Name        string             `json:"name"`
 	Description string             `json:"description"`
-	Payload     []byte             `json:"payload"`
-	Headers     []byte             `json:"headers"`
+	Payload     json.RawMessage    `json:"payload"`
+	Headers     json.RawMessage    `json:"headers"`
 	CreatedAt   pgtype.Timestamptz `json:"created_at"`
 	UpdatedAt   pgtype.Timestamptz `json:"updated_at"`
 }
@@ -788,12 +789,12 @@ RETURNING id, received_at, endpoint_id, method, headers, body, raw_body, source_
 `
 
 type InsertEventParams struct {
-	EndpointID pgtype.UUID `json:"endpoint_id"`
-	Method     string      `json:"method"`
-	Headers    []byte      `json:"headers"`
-	Body       []byte      `json:"body"`
-	RawBody    pgtype.Text `json:"raw_body"`
-	SourceIp   string      `json:"source_ip"`
+	EndpointID pgtype.UUID     `json:"endpoint_id"`
+	Method     string          `json:"method"`
+	Headers    json.RawMessage `json:"headers"`
+	Body       []byte          `json:"body"`
+	RawBody    pgtype.Text     `json:"raw_body"`
+	SourceIp   string          `json:"source_ip"`
 }
 
 func (q *Queries) InsertEvent(ctx context.Context, arg InsertEventParams) (Event, error) {
@@ -964,7 +965,7 @@ type ListEventsByEndpointIDRow struct {
 	ID         pgtype.UUID        `json:"id"`
 	EndpointID pgtype.UUID        `json:"endpoint_id"`
 	Method     string             `json:"method"`
-	Headers    []byte             `json:"headers"`
+	Headers    json.RawMessage    `json:"headers"`
 	Body       []byte             `json:"body"`
 	RawBody    pgtype.Text        `json:"raw_body"`
 	SourceIp   string             `json:"source_ip"`
@@ -1073,8 +1074,8 @@ type ListScenariosByEndpointIDRow struct {
 	EndpointID  pgtype.UUID        `json:"endpoint_id"`
 	Name        string             `json:"name"`
 	Description string             `json:"description"`
-	Payload     []byte             `json:"payload"`
-	Headers     []byte             `json:"headers"`
+	Payload     json.RawMessage    `json:"payload"`
+	Headers     json.RawMessage    `json:"headers"`
 	CreatedAt   pgtype.Timestamptz `json:"created_at"`
 	UpdatedAt   pgtype.Timestamptz `json:"updated_at"`
 }
