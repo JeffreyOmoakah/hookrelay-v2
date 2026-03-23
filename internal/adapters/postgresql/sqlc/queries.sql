@@ -97,7 +97,7 @@ AND user_id = $2;
 INSERT INTO events (
     endpoint_id, method, headers, body, raw_body, source_ip
 ) VALUES (
-    $1, $2, $3::jsonb, $4::jsonb, $5, $6
+    $1, $2, $3, $4, $5, $6
 )
 RETURNING id, received_at, endpoint_id, method, headers, body, raw_body, source_ip;
 
