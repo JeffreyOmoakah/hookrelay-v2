@@ -95,16 +95,11 @@ AND user_id = $2;
 
 -- name: InsertEvent :one
 INSERT INTO events (
-    endpoint_id,
-    method,
-    headers,
-    body,
-    raw_body,
-    source_ip
+    endpoint_id, method, headers, body, raw_body, source_ip
 ) VALUES (
-    $1, $2, $3, $4, $5, $6
+    $1, $2, $3::jsonb, $4::jsonb, $5, $6
 )
-RETURNING *;
+RETURNING id, received_at, endpoint_id, method, headers, body, raw_body, source_ip;
 
 -- name: GetEventByID :one
 SELECT id, endpoint_id, method, headers, body, raw_body, source_ip, received_at

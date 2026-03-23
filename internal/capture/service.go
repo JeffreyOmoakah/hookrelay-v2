@@ -74,11 +74,16 @@ func (s *Service) Capture(ctx context.Context, slug string, r *http.Request) (*C
 	headersJSON, _ := json.Marshal(r.Header)
 
 	// 5. Persist to PostgreSQL events table
+	var bodyJSON json.RawMessage
+	if parsedBody != nil {
+    bodyJSON = json.RawMessage(parsedBody)
+}
+
 	row, err := s.repo.InsertEvent(ctx, repo.InsertEventParams{
 		EndpointID: endpoint.ID,
 		Method:     r.Method,
-		Headers:    headersJSON,
-		Body:       parsedBody,
+		Headers:    json.RawMessage(headersJSON), // ← wrap
+		Body:       bodyJSON,                      // ← wrap, nil-safe
 		RawBody:    pgtype.Text{String: string(raw), Valid: true},
 		SourceIp:   realIP(r),
 	})

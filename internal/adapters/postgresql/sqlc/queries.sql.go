@@ -780,14 +780,9 @@ func (q *Queries) GetUserByID(ctx context.Context, id pgtype.UUID) (GetUserByIDR
 
 const insertEvent = `-- name: InsertEvent :one
 INSERT INTO events (
-    endpoint_id,
-    method,
-    headers,
-    body,
-    raw_body,
-    source_ip
+    endpoint_id, method, headers, body, raw_body, source_ip
 ) VALUES (
-    $1, $2, $3, $4, $5, $6
+    $1, $2, $3::jsonb, $4::jsonb, $5, $6
 )
 RETURNING id, received_at, endpoint_id, method, headers, body, raw_body, source_ip
 `
@@ -795,8 +790,8 @@ RETURNING id, received_at, endpoint_id, method, headers, body, raw_body, source_
 type InsertEventParams struct {
 	EndpointID pgtype.UUID `json:"endpoint_id"`
 	Method     string      `json:"method"`
-	Headers    []byte      `json:"headers"`
-	Body       []byte      `json:"body"`
+	Column3    []byte      `json:"column_3"`
+	Column4    []byte      `json:"column_4"`
 	RawBody    pgtype.Text `json:"raw_body"`
 	SourceIp   string      `json:"source_ip"`
 }
@@ -805,8 +800,8 @@ func (q *Queries) InsertEvent(ctx context.Context, arg InsertEventParams) (Event
 	row := q.db.QueryRow(ctx, insertEvent,
 		arg.EndpointID,
 		arg.Method,
-		arg.Headers,
-		arg.Body,
+		arg.Column3,
+		arg.Column4,
 		arg.RawBody,
 		arg.SourceIp,
 	)
