@@ -25,3 +25,9 @@ sqlc-gen:
 
 templ-gen:
 	templ generate ./templates/...
+
+web-dev:
+	cd web && npm run dev
+
+web-build:
+	cd web && npm run build

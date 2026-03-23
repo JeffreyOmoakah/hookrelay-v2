@@ -1,2 +1,4 @@
 bin/
 .DS_store
+server 
+cookies.txt 
