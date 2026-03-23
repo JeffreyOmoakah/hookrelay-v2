@@ -74,6 +74,7 @@ func main() {
 	asynqRedisOpt := asynq.RedisClientOpt{
 		Addr:     cfg.redis.addr,
 		Password: cfg.redis.password,
+		 TLSConfig: &tls.Config{},
 	}
 	asynqClient := asynq.NewClient(asynqRedisOpt)
 	defer asynqClient.Close()
