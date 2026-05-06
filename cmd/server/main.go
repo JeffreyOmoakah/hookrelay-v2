@@ -2,7 +2,6 @@ package main
 
 import (
 	"context"
-	"crypto/tls"
 	"log/slog"
 	"os"
 
@@ -68,8 +67,7 @@ func main() {
 	// Redis client (for sessions)
 	rdb := redis.NewClient(&redis.Options{
 		Addr:     cfg.redis.addr,
-		Password: cfg.redis.password,
-		TLSConfig: &tls.Config{}, 
+		Password: cfg.redis.password, 
 	})
 	if err := rdb.Ping(ctx).Err(); err != nil {
 		logger.Error("unable to connect to redis", "error", err)
@@ -82,7 +80,6 @@ func main() {
 	asynqRedisOpt := asynq.RedisClientOpt{
 		Addr:     cfg.redis.addr,
 		Password: cfg.redis.password,
-		 TLSConfig: &tls.Config{},
 	}
 	asynqClient := asynq.NewClient(asynqRedisOpt)
 	defer asynqClient.Close()
@@ -95,7 +92,7 @@ func main() {
 		asynqRedis:  asynqRedisOpt,
 		logger:      logger,
 	}
-
+	
 	logger.Info("server starting", "addr", cfg.addr)
 	if err := api.run(api.mount()); err != nil {
 		logger.Error("server crashed", "error", err)
