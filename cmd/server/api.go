@@ -79,7 +79,7 @@ func (app *application) mount() http.Handler {
 
     // CORS — allow Next.js frontend
     r.Use(cors.Handler(cors.Options{
-        AllowedOrigins:   []string{app.config.frontendURL, "http://localhost:3000"},
+        AllowedOrigins:   []string{app.config.frontendURL, "http://localhost:3000", "https://hookrelay-v2-blush.vercel.app"},
         AllowedMethods:   []string{"GET", "POST", "PUT", "DELETE", "OPTIONS"},
         AllowedHeaders:   []string{"Accept", "Authorization", "Content-Type", "Cookie"},
         ExposedHeaders:   []string{"Set-Cookie"},
