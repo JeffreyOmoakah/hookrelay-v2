@@ -31,7 +31,7 @@ type svc struct {
 }
 
 type Service interface {
-	Signup(ctx context.Context, tempSignupReq createSignupReq) (repo.User, error)
+	Signup(ctx context.Context, tempSignupReq createSignupReq) (string, repo.User, error)
 	Login(ctx context.Context, req loginReq) (string, error)
 	Logout(ctx context.Context, sessionID string) error
 	ValidateSession(ctx context.Context, sessionID string) (repo.GetUserByIDRow, error)
@@ -55,7 +55,7 @@ func generateSessionID() (string, error) {
     return hex.EncodeToString(b), nil
 }
 
-func (s *svc) createSession(ctx context.Context, user repo.GetUserByEmailRow) (string, error) {
+func (s *svc) createSession(ctx context.Context, userID string, email string) (string, error) {
     sessionID, err := generateSessionID()
     if err != nil {
         return "", err
@@ -63,8 +63,8 @@ func (s *svc) createSession(ctx context.Context, user repo.GetUserByEmailRow) (s
 
     session := sessions{
         ID:        sessionID,
-        UserID:    user.ID.String(),
-        Email:     user.Email,
+        UserID:    userID,
+        Email:     email,
         CreatedAt: time.Now(),
         ExpiresAt: time.Now().Add(sessionTTL),
     }
@@ -120,20 +120,18 @@ func (s *svc) Logout(ctx context.Context, sessionID string) error {
     return s.redis.Del(ctx, "session:"+sessionID).Err()
 }
 
-func (s *svc) Signup(ctx context.Context, tempSignupReq createSignupReq) (repo.User, error) {
-	// VALIDATE THE PAYLOAD
+func (s *svc) Signup(ctx context.Context, tempSignupReq createSignupReq) (string, repo.User, error) {
 	if tempSignupReq.Email == "" || tempSignupReq.Password == "" {
-		return repo.User{}, ErrCredentialsRequired
+		return "", repo.User{}, ErrCredentialsRequired
 	}
-	// Hash Password
 	hashedPassword, err := bcrypt.GenerateFromPassword([]byte(tempSignupReq.Password), bcrypt.DefaultCost)
 	if err != nil {
-		return repo.User{}, fmt.Errorf("failed to hash password: %w", err)
+		return "", repo.User{}, fmt.Errorf("failed to hash password: %w", err)
 	}
 
 	tx, err := s.db.Begin(ctx)
 	if err != nil {
-		return repo.User{}, err
+		return "", repo.User{}, err
 	}
 	defer tx.Rollback(ctx)
 
@@ -146,7 +144,7 @@ func (s *svc) Signup(ctx context.Context, tempSignupReq createSignupReq) (repo.U
 		Plan:     "free",
 	})
 	if err != nil {
-		return repo.User{}, err
+		return "", repo.User{}, err
 	}
 
 	newUser := repo.User{
@@ -159,10 +157,15 @@ func (s *svc) Signup(ctx context.Context, tempSignupReq createSignupReq) (repo.U
 	}
 
 	if err := tx.Commit(ctx); err != nil {
-		return repo.User{}, err
+		return "", repo.User{}, err
 	}
 
-	return newUser, nil
+	sessionID, err := s.createSession(ctx, newUser.ID.String(), newUser.Email)
+	if err != nil {
+		return "", repo.User{}, fmt.Errorf("failed to create session: %w", err)
+	}
+
+	return sessionID, newUser, nil
 }
 
 func (s *svc) Login(ctx context.Context, req loginReq) (string, error) {
@@ -176,8 +179,7 @@ func (s *svc) Login(ctx context.Context, req loginReq) (string, error) {
         return "", errors.New("invalid email or password")
     }
 
-    // Credentials valid — create session and return the ID
-    sessionID, err := s.createSession(ctx, row)
+    sessionID, err := s.createSession(ctx, row.ID.String(), row.Email)
     if err != nil {
         return "", fmt.Errorf("failed to create session: %w", err)
     }

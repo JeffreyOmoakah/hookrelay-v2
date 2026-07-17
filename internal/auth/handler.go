@@ -27,7 +27,7 @@ func (h *handler) Signup(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	newUser, err := h.service.Signup(r.Context(), tempSignupReq)
+	sessionID, newUser, err := h.service.Signup(r.Context(), tempSignupReq)
 	if err != nil {
 		if err == ErrCredentialsRequired {
 			http.Error(w, err.Error(), http.StatusBadRequest)
@@ -38,7 +38,8 @@ func (h *handler) Signup(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// Return safe response — never expose password hash
+	setSessionCookie(w, r, sessionID)
+
 	json.Write(w, http.StatusCreated, map[string]any{
 		"id":         newUser.ID,
 		"name":       newUser.Name,
@@ -48,8 +49,26 @@ func (h *handler) Signup(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
+func isSecure(r *http.Request) bool {
+	if r.TLS != nil {
+		return true
+	}
+	return r.Header.Get("X-Forwarded-Proto") == "https"
+}
+
+func setSessionCookie(w http.ResponseWriter, r *http.Request, sessionID string) {
+	http.SetCookie(w, &http.Cookie{
+		Name:     "session_id",
+		Value:    sessionID,
+		HttpOnly: true,
+		Secure:   isSecure(r),
+		SameSite: http.SameSiteNoneMode,
+		Path:     "/",
+		MaxAge:   int(sessionTTL.Seconds()),
+	})
+}
+
 func (h *handler) Login(w http.ResponseWriter, r *http.Request) {
-	// 1. Parse request body
 	var req loginReq
 	if err := json.Read(r, &req); err != nil {
 		h.logger.Error("failed to read login body", "error", err)
@@ -57,7 +76,6 @@ func (h *handler) Login(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// 2. Call service — returns sessionID not a user
 	sessionID, err := h.service.Login(r.Context(), req)
 	if err != nil {
 		h.logger.Warn("login attempt failed", "email", req.Email, "error", err)
@@ -65,18 +83,8 @@ func (h *handler) Login(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// 3. Set the session cookie — this is the entire point
-	http.SetCookie(w, &http.Cookie{
-		Name:     "session_id",
-		Value:    sessionID,
-		HttpOnly: true,
-		Secure:   true,
-		SameSite: http.SameSiteNoneMode, // required for cross-origin frontend
-		Path:     "/",
-		MaxAge:   int(sessionTTL.Seconds()), // 30 days, matches Redis TTL
-	})
+	setSessionCookie(w, r, sessionID)
 
-	// 4. Return minimal response — never return the session ID in the body
 	json.Write(w, http.StatusOK, map[string]string{
 		"message": "login successful",
 	})
@@ -97,15 +105,14 @@ func (h *handler) Logout(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// 3. Clear the cookie on the client
 	http.SetCookie(w, &http.Cookie{
 		Name:     "session_id",
 		Value:    "",
 		HttpOnly: true,
-		Secure:   true,
+		Secure:   isSecure(r),
 		SameSite: http.SameSiteNoneMode,
 		Path:     "/",
-		MaxAge:   -1, // tells browser to delete it immediately
+		MaxAge:   -1,
 	})
 
 	json.Write(w, http.StatusOK, map[string]string{
