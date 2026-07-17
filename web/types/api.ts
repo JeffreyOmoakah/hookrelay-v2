@@ -13,6 +13,7 @@ export interface EndpointResponse {
   slug: string
   name: string
   created_at: string
+  updated_at: string
 }
 
 export interface EventResponse {

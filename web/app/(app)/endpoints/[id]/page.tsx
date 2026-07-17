@@ -16,7 +16,7 @@ import { PayloadEditor } from "@/components/payload-editor"
 import { ReplayPanel } from "@/components/replay-panel"
 import { MethodBadge } from "@/components/method-badge"
 import { ScenarioList, SaveScenarioDialog } from "@/components/scenario-list"
-import { Inbox, Send, FlaskConical } from "lucide-react"
+import { Inbox, Send, FlaskConical, ArrowRight, Radio } from "lucide-react"
 import type { EndpointResponse, EventResponse, ReplayResponse } from "@/types/api"
 
 const TARGET_URL_KEY = "hookrelay:target_url"
@@ -25,33 +25,18 @@ export default function EndpointViewPage() {
   const params = useParams<{ id: string }>()
   const endpointId = params.id
 
-  // Endpoint info
   const [endpoint, setEndpoint] = useState<EndpointResponse | null>(null)
-
-  // Event feed
-  const { events, loading, hasMore, loadMore, connected } =
-    useEvents(endpointId)
-
-  // Selected event
+  const { events, loading, hasMore, loadMore, connected } = useEvents(endpointId)
   const [selectedEvent, setSelectedEvent] = useState<EventResponse | null>(null)
-
-  // Payload editor state
   const [editorValue, setEditorValue] = useState("")
   const [targetUrl, setTargetUrl] = useState("")
   const [replaying, setReplaying] = useState(false)
   const [replayResult, setReplayResult] = useState<ReplayResponse | null>(null)
-
-  // SSE replay updates
   const [sseReplays, setSseReplays] = useState<ReplayResponse[]>([])
-
-  // Save as scenario
   const [saveScenarioOpen, setSaveScenarioOpen] = useState(false)
-  const [scenarioKey, setScenarioKey] = useState(0) // bump to refresh ScenarioList
-
-  // Track original body to detect edits
+  const [scenarioKey, setScenarioKey] = useState(0)
   const [originalBody, setOriginalBody] = useState("")
 
-  // Listen for replay.completed SSE
   useSSE(endpointId, {
     "replay.completed": (data) => {
       const replay = data as ReplayResponse
@@ -64,14 +49,12 @@ export default function EndpointViewPage() {
         }
         return [replay, ...prev]
       })
-      // Update inline result if it matches
       setReplayResult((prev) =>
         prev && prev.id === replay.id ? replay : prev
       )
     },
   })
 
-  // Fetch endpoint metadata
   useEffect(() => {
     endpointsApi.list().then((list) => {
       const ep = (list ?? []).find((e) => e.id === endpointId)
@@ -79,13 +62,11 @@ export default function EndpointViewPage() {
     })
   }, [endpointId])
 
-  // Restore target URL from localStorage
   useEffect(() => {
     const saved = localStorage.getItem(TARGET_URL_KEY)
     if (saved) setTargetUrl(saved)
   }, [])
 
-  // When event is selected, populate editor
   useEffect(() => {
     if (selectedEvent) {
       const body = selectedEvent.body
@@ -97,13 +78,11 @@ export default function EndpointViewPage() {
     }
   }, [selectedEvent])
 
-  // Persist target URL
   const onTargetUrlChange = useCallback((val: string) => {
     setTargetUrl(val)
     localStorage.setItem(TARGET_URL_KEY, val)
   }, [])
 
-  // Replay handlers
   async function onReplay(useModified: boolean) {
     if (!selectedEvent || !targetUrl.trim()) return
     setReplaying(true)
@@ -114,7 +93,6 @@ export default function EndpointViewPage() {
         try {
           modifiedBody = JSON.parse(editorValue)
         } catch {
-          // If editor content isn't valid JSON, send as-is won't work — alert
           setReplaying(false)
           return
         }
@@ -125,30 +103,29 @@ export default function EndpointViewPage() {
       })
       setReplayResult(result)
     } catch {
-      // error handled by api.ts
     } finally {
       setReplaying(false)
     }
   }
 
-  const captureUrl = endpoint
-    ? `hookrelay.dev/hooks/${endpoint.slug}`
-    : ""
+  const captureUrl = endpoint ? `hookrelay.dev/hooks/${endpoint.slug}` : ""
 
   return (
     <div className="flex h-[calc(100vh-3.5rem)] overflow-hidden">
-      {/* Left panel — Event feed (40%) */}
+      {/* Left panel — Event feed */}
       <div className="flex w-[40%] min-w-[300px] flex-col border-r border-border">
-        {/* Header */}
+        {/* Panel header */}
         <div className="flex items-center justify-between border-b border-border px-4 py-3">
-          <div className="flex items-center gap-2">
-            <LiveIndicator connected={connected} />
-          </div>
+          <LiveIndicator connected={connected} />
+          <span className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground/40">
+            {events.length} event{events.length !== 1 ? "s" : ""}
+          </span>
         </div>
 
-        {/* Endpoint URL */}
+        {/* Endpoint URL bar */}
         {endpoint && (
-          <div className="flex items-center gap-1.5 border-b border-border px-4 py-2">
+          <div className="flex items-center gap-2 border-b border-border bg-[#0c0c0c] px-4 py-2.5">
+            <Radio className="h-3.5 w-3.5 shrink-0 text-muted-foreground/40" />
             <code className="flex-1 truncate font-mono text-xs text-muted-foreground">
               {captureUrl}
             </code>
@@ -162,13 +139,21 @@ export default function EndpointViewPage() {
         {/* Event list */}
         <div className="flex-1 overflow-y-auto">
           {loading ? (
-            <p className="py-8 text-center text-sm text-muted-foreground">
-              Loading events...
-            </p>
+            <div className="flex flex-col items-center justify-center py-16">
+              <div className="h-6 w-6 animate-spin rounded-full border-2 border-primary border-t-transparent" />
+              <p className="mt-3 text-sm text-muted-foreground">
+                Loading events...
+              </p>
+            </div>
           ) : events.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-16">
-              <Inbox className="h-8 w-8 text-muted-foreground" />
-              <p className="mt-2 text-sm text-muted-foreground">
+              <div className="relative">
+                <div className="absolute inset-0 rounded-full bg-primary/5 blur-xl" />
+                <div className="relative flex h-14 w-14 items-center justify-center rounded-xl border border-border bg-card">
+                  <Inbox className="h-6 w-6 text-muted-foreground/50" />
+                </div>
+              </div>
+              <p className="mt-4 text-sm font-medium text-muted-foreground">
                 No events yet
               </p>
               <p className="mt-1 text-xs text-muted-foreground/60">
@@ -202,27 +187,32 @@ export default function EndpointViewPage() {
         </div>
       </div>
 
-      {/* Right panel — Event detail (60%) */}
+      {/* Right panel — Event detail */}
       <div className="flex flex-1 flex-col overflow-hidden">
         {!selectedEvent ? (
           <div className="flex flex-1 items-center justify-center">
             <div className="text-center">
-              <Inbox className="mx-auto h-10 w-10 text-muted-foreground/40" />
-              <p className="mt-2 text-sm text-muted-foreground">
+              <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl border border-border bg-card">
+                <ArrowRight className="h-6 w-6 rotate-180 text-muted-foreground/30" />
+              </div>
+              <p className="mt-4 text-sm text-muted-foreground">
                 Select an event to inspect
+              </p>
+              <p className="mt-1 text-xs text-muted-foreground/50">
+                Click any event in the feed on the left
               </p>
             </div>
           </div>
         ) : (
           <>
             {/* Event header */}
-            <div className="flex items-center gap-3 border-b border-border px-4 py-3">
+            <div className="flex items-center gap-3 border-b border-border px-5 py-3.5">
               <MethodBadge method={selectedEvent.method} />
               <span className="text-sm text-muted-foreground">
                 {new Date(selectedEvent.received_at).toLocaleString()}
               </span>
-              <span className="ml-auto text-xs text-muted-foreground/60">
-                {selectedEvent.id}
+              <span className="ml-auto font-mono text-[10px] text-muted-foreground/40">
+                {selectedEvent.id.slice(0, 8)}...
               </span>
             </div>
 
@@ -278,7 +268,6 @@ export default function EndpointViewPage() {
                     </Button>
                   </div>
 
-                  {/* Save as scenario — show when editor differs from original */}
                   {editorValue !== originalBody && editorValue.trim() && (
                     <Button
                       variant="ghost"
@@ -291,17 +280,9 @@ export default function EndpointViewPage() {
                     </Button>
                   )}
 
-                  {/* Inline replay result */}
+                  {/* Animated replay result */}
                   {replayResult && (
-                    <div className="rounded-md border border-border bg-secondary/30 px-3 py-2 text-xs">
-                      <span className="font-medium">
-                        {replayResult.status === "pending"
-                          ? "⏳ Pending..."
-                          : replayResult.status === "success"
-                            ? `✓ ${replayResult.status_code} — ${replayResult.duration_ms}ms`
-                            : `✗ Failed${replayResult.error ? `: ${replayResult.error}` : ""}`}
-                      </span>
-                    </div>
+                    <ReplayResultInline result={replayResult} />
                   )}
                 </div>
               </TabsContent>
@@ -359,7 +340,6 @@ export default function EndpointViewPage() {
         )}
       </div>
 
-      {/* Save scenario dialog */}
       <SaveScenarioDialog
         open={saveScenarioOpen}
         onOpenChange={setSaveScenarioOpen}
@@ -373,6 +353,46 @@ export default function EndpointViewPage() {
         })()}
         onSaved={() => setScenarioKey((k) => k + 1)}
       />
+    </div>
+  )
+}
+
+function ReplayResultInline({ result }: { result: ReplayResponse }) {
+  const isPending = result.status === "pending"
+  const isSuccess = result.status === "success"
+  const isFailed = result.status === "failed" || result.status === "timeout"
+
+  const styles = {
+    pending: "border-yellow-500/20 bg-yellow-500/5 text-yellow-400",
+    success: "border-green-500/20 bg-green-500/5 text-green-400",
+    failed: "border-red-500/20 bg-red-500/5 text-red-400",
+  }
+
+  const style = isPending
+    ? styles.pending
+    : isSuccess
+      ? styles.success
+      : styles.failed
+
+  return (
+    <div
+      className={`animate-fade-in rounded-md border px-3 py-2.5 ${style}`}
+    >
+      <div className="flex items-center gap-2">
+        {isPending && (
+          <div className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-current border-t-transparent" />
+        )}
+        {isSuccess && <span className="text-sm font-bold">✓</span>}
+        {isFailed && <span className="text-sm font-bold">✗</span>}
+
+        <span className="text-xs font-medium">
+          {isPending
+            ? "Pending..."
+            : isSuccess
+              ? `${result.status_code} — ${result.duration_ms}ms`
+              : `Failed${result.error ? `: ${result.error}` : ""}`}
+        </span>
+      </div>
     </div>
   )
 }

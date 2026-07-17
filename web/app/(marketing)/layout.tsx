@@ -10,22 +10,32 @@ export default function MarketingLayout({
   return (
     <div className="min-h-screen">
       {/* Navbar */}
-      <header className="sticky top-0 z-50 border-b border-border/50 bg-background/80 backdrop-blur-md">
+      <header className="sticky top-0 z-50 border-b border-border/40 bg-background/60 backdrop-blur-xl">
         <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4">
-          <Link href="/" className="flex items-center gap-2">
-            <Radio className="h-5 w-5 text-primary" />
+          <Link href="/" className="flex items-center gap-2.5 group">
+            <div className="relative">
+              <Radio className="h-5 w-5 text-primary transition-colors group-hover:text-primary/80" />
+              <div className="absolute inset-0 -z-10 rounded-full bg-primary/20 blur-md opacity-0 transition-opacity group-hover:opacity-100" />
+            </div>
             <span className="font-semibold tracking-tight">HookRelay</span>
           </Link>
 
-          <nav className="flex items-center gap-6">
-            <Link
-              href="/pricing"
-              className="text-sm text-muted-foreground hover:text-foreground transition-colors"
-            >
-              Pricing
+          <nav className="flex items-center gap-1">
+            <Link href="/pricing">
+              <Button
+                variant="ghost"
+                size="sm"
+                className="text-muted-foreground hover:text-foreground"
+              >
+                Pricing
+              </Button>
             </Link>
             <Link href="/auth/login">
-              <Button variant="ghost" size="sm">
+              <Button
+                variant="ghost"
+                size="sm"
+                className="text-muted-foreground hover:text-foreground"
+              >
                 Sign in
               </Button>
             </Link>

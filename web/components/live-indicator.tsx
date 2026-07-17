@@ -7,16 +7,21 @@ interface LiveIndicatorProps {
 
 export function LiveIndicator({ connected, className }: LiveIndicatorProps) {
   return (
-    <span className={cn("inline-flex items-center gap-1.5 text-xs font-medium", className)}>
-      <span
-        className={cn(
-          "inline-block h-2 w-2 rounded-full",
-          connected
-            ? "bg-green-500 animate-pulse"
-            : "bg-zinc-500"
+    <span className={cn("inline-flex items-center gap-2 text-xs font-medium", className)}>
+      <span className="relative flex h-2.5 w-2.5">
+        {connected && (
+          <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-green-400 opacity-40" />
         )}
-      />
-      {connected ? "Live" : "Disconnected"}
+        <span
+          className={cn(
+            "relative inline-flex h-2.5 w-2.5 rounded-full",
+            connected ? "bg-green-500" : "bg-zinc-600"
+          )}
+        />
+      </span>
+      <span className={connected ? "text-green-400" : "text-muted-foreground"}>
+        {connected ? "Live" : "Disconnected"}
+      </span>
     </span>
   )
 }
