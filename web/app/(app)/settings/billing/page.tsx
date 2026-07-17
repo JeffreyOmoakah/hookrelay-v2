@@ -72,14 +72,14 @@ export default function BillingPage() {
       </p>
 
       {/* Current plan card */}
-      <div className="mt-6 rounded-lg border border-border bg-card p-5">
-        <div className="flex items-center gap-3">
+      <div className="mt-6 rounded-lg border border-border bg-card p-4 sm:p-5">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-3">
           <h2 className="text-lg font-semibold">{currentPlan.name} Plan</h2>
-          <span className="rounded bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary">
+          <span className="rounded bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary w-fit">
             Current
           </span>
         </div>
-        <div className="mt-3 grid grid-cols-3 gap-4">
+        <div className="mt-3 grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
           <div>
             <p className="text-xs text-muted-foreground">Endpoints</p>
             <p className="text-sm font-medium">

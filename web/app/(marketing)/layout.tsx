@@ -21,7 +21,7 @@ export default function MarketingLayout({
           </Link>
 
           <nav className="flex items-center gap-1">
-            <Link href="/docs">
+            <Link href="/docs" className="hidden sm:block">
               <Button
                 variant="ghost"
                 size="sm"
@@ -30,7 +30,7 @@ export default function MarketingLayout({
                 Docs
               </Button>
             </Link>
-            <Link href="/pricing">
+            <Link href="/pricing" className="hidden sm:block">
               <Button
                 variant="ghost"
                 size="sm"

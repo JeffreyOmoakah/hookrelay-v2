@@ -83,17 +83,17 @@ export default function LandingPage() {
           </p>
 
           <div
-            className="animate-fade-in-up mt-10 flex items-center justify-center gap-4"
+            className="animate-fade-in-up mt-10 flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4"
             style={{ animationDelay: "300ms" }}
           >
-            <Link href="/auth/register">
-              <Button size="lg" className="gap-2 h-11 px-7">
+            <Link href="/auth/register" className="w-full sm:w-auto">
+              <Button size="lg" className="gap-2 h-11 px-7 w-full sm:w-auto">
                 Start for free
                 <ArrowRight className="h-4 w-4" />
               </Button>
             </Link>
-            <Link href="/docs">
-              <Button variant="outline" size="lg" className="h-11 px-7">
+            <Link href="/docs" className="w-full sm:w-auto">
+              <Button variant="outline" size="lg" className="h-11 px-7 w-full sm:w-auto">
                 View docs
               </Button>
             </Link>
@@ -113,7 +113,7 @@ export default function LandingPage() {
       </section>
 
       {/* ═══ FEATURES ═══ */}
-      <section className="relative border-t border-border bg-[#0a0a0a] px-4 py-32">
+      <section className="relative border-t border-border bg-[#0a0a0a] px-4 py-16 sm:py-24 lg:py-32">
         <div className="absolute inset-0 bg-noise opacity-[0.015] pointer-events-none" />
 
         <div className="relative mx-auto max-w-6xl">
@@ -168,7 +168,7 @@ export default function LandingPage() {
       </section>
 
       {/* ═══ CI INTEGRATION ═══ */}
-      <section className="relative border-t border-border bg-[#080808] px-4 py-32">
+      <section className="relative border-t border-border bg-[#080808] px-4 py-16 sm:py-24 lg:py-32">
         <div className="absolute inset-0 bg-noise opacity-[0.015] pointer-events-none" />
 
         <div className="relative mx-auto max-w-6xl">
@@ -251,7 +251,7 @@ export default function LandingPage() {
       </section>
 
       {/* ═══ PRICING ═══ */}
-      <section className="relative border-t border-border px-4 py-32">
+      <section className="relative border-t border-border px-4 py-16 sm:py-24 lg:py-32">
         <div className="absolute inset-0 bg-noise opacity-[0.015] pointer-events-none" />
 
         <div className="relative mx-auto max-w-6xl">

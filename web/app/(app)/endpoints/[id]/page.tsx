@@ -16,7 +16,7 @@ import { PayloadEditor } from "@/components/payload-editor"
 import { ReplayPanel } from "@/components/replay-panel"
 import { MethodBadge } from "@/components/method-badge"
 import { ScenarioList, SaveScenarioDialog } from "@/components/scenario-list"
-import { Inbox, Send, FlaskConical, ArrowRight, Radio } from "lucide-react"
+import { Inbox, Send, FlaskConical, ArrowRight, ArrowLeft, Radio } from "lucide-react"
 import type { EndpointResponse, EventResponse, ReplayResponse } from "@/types/api"
 
 const TARGET_URL_KEY = "hookrelay:target_url"
@@ -111,9 +111,11 @@ export default function EndpointViewPage() {
   const captureUrl = endpoint ? `hookrelay.dev/hooks/${endpoint.slug}` : ""
 
   return (
-    <div className="flex h-[calc(100vh-3.5rem)] overflow-hidden">
+    <div className="flex h-[calc(100vh-3.5rem)] flex-col lg:flex-row overflow-hidden">
       {/* Left panel — Event feed */}
-      <div className="flex w-[40%] min-w-[300px] flex-col border-r border-border">
+      <div className={`flex flex-col border-r border-border ${
+        selectedEvent ? "hidden lg:flex lg:w-[40%] lg:min-w-[300px]" : "flex-1 lg:flex-none lg:w-[40%] lg:min-w-[300px]"
+      }`}>
         {/* Panel header */}
         <div className="flex items-center justify-between border-b border-border px-4 py-3">
           <LiveIndicator connected={connected} />
@@ -188,7 +190,9 @@ export default function EndpointViewPage() {
       </div>
 
       {/* Right panel — Event detail */}
-      <div className="flex flex-1 flex-col overflow-hidden">
+      <div className={`flex flex-col overflow-hidden ${
+        selectedEvent ? "flex-1" : "hidden lg:flex lg:flex-1"
+      }`}>
         {!selectedEvent ? (
           <div className="flex flex-1 items-center justify-center">
             <div className="text-center">
@@ -206,12 +210,22 @@ export default function EndpointViewPage() {
         ) : (
           <>
             {/* Event header */}
-            <div className="flex items-center gap-3 border-b border-border px-5 py-3.5">
+            <div className="flex items-center gap-3 border-b border-border px-4 py-3 lg:px-5 lg:py-3.5">
+              <button
+                onClick={() => setSelectedEvent(null)}
+                className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors lg:hidden"
+              >
+                <ArrowLeft className="h-4 w-4" />
+                <span>Back</span>
+              </button>
               <MethodBadge method={selectedEvent.method} />
-              <span className="text-sm text-muted-foreground">
+              <span className="hidden sm:inline text-sm text-muted-foreground">
                 {new Date(selectedEvent.received_at).toLocaleString()}
               </span>
-              <span className="ml-auto font-mono text-[10px] text-muted-foreground/40">
+              <span className="sm:hidden text-xs text-muted-foreground">
+                {new Date(selectedEvent.received_at).toLocaleDateString()}
+              </span>
+              <span className="ml-auto hidden sm:inline font-mono text-[10px] text-muted-foreground/40">
                 {selectedEvent.id.slice(0, 8)}...
               </span>
             </div>
@@ -248,7 +262,7 @@ export default function EndpointViewPage() {
                     />
                   </div>
 
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
                     <Button
                       variant="ghost"
                       size="sm"

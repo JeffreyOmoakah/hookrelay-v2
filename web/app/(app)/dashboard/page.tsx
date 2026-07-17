@@ -96,16 +96,16 @@ export default function DashboardPage() {
 
       <div className="relative">
         {/* Header */}
-        <div className="flex items-start justify-between">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
           <div>
-            <h1 className="text-3xl font-bold tracking-tight">Dashboard</h1>
+            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">Dashboard</h1>
             <p className="mt-1 text-sm text-muted-foreground">
               Welcome back{user?.name ? `, ${user.name}` : ""}. Here&apos;s what&apos;s happening.
             </p>
           </div>
           <Button
             onClick={() => setDialogOpen(true)}
-            className="gap-1.5 h-10 px-5"
+            className="gap-1.5 h-10 px-5 w-full sm:w-auto"
           >
             <Plus className="h-4 w-4" />
             New Endpoint
@@ -113,17 +113,17 @@ export default function DashboardPage() {
         </div>
 
         {/* Hero Stats Section */}
-        <div className="mt-8 grid grid-cols-1 gap-5 lg:grid-cols-12">
+        <div className="mt-6 sm:mt-8 grid grid-cols-1 gap-4 sm:gap-5 lg:grid-cols-12">
           {/* Large Primary Stat */}
           <div className="lg:col-span-7">
-            <div className="relative h-full overflow-hidden rounded-xl border border-border bg-card p-6 transition-all hover:border-primary/20">
+            <div className="relative h-full overflow-hidden rounded-xl border border-border bg-card p-4 sm:p-6 transition-all hover:border-primary/20">
               <div className="absolute inset-0 bg-noise opacity-[0.02] pointer-events-none" />
               <div className="absolute top-0 right-0 h-40 w-40 -translate-y-16 translate-x-16 rounded-full bg-gradient-to-br from-green-500/10 to-transparent blur-2xl" />
 
               <div className="relative">
                 <div className="flex items-center justify-between">
-                  <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-green-500/10">
-                    <Radio className="h-6 w-6 text-green-400" />
+                  <div className="flex h-10 w-10 sm:h-12 sm:w-12 items-center justify-center rounded-xl bg-green-500/10">
+                    <Radio className="h-5 w-5 sm:h-6 sm:w-6 text-green-400" />
                   </div>
                   <div className="flex items-center gap-2">
                     <span className="h-2 w-2 rounded-full bg-green-500 animate-pulse" />
@@ -131,8 +131,8 @@ export default function DashboardPage() {
                   </div>
                 </div>
 
-                <div className="mt-6">
-                  <p className="text-5xl font-bold tracking-tight">
+                <div className="mt-4 sm:mt-6">
+                  <p className="text-4xl sm:text-5xl font-bold tracking-tight">
                     {endpointsList.length}
                   </p>
                   <p className="mt-1 text-sm font-medium text-muted-foreground">
@@ -144,7 +144,7 @@ export default function DashboardPage() {
                 </div>
 
                 {planLimit !== -1 && (
-                  <div className="mt-6">
+                  <div className="mt-4 sm:mt-6">
                     <div className="flex items-center justify-between text-xs text-muted-foreground mb-2">
                       <span>Usage</span>
                       <span>{Math.round(usageRatio * 100)}%</span>
@@ -158,12 +158,12 @@ export default function DashboardPage() {
                   </div>
                 )}
 
-                <div className="mt-6 flex items-center gap-3">
+                <div className="mt-4 sm:mt-6 flex flex-wrap items-center gap-x-3 gap-y-2">
                   <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
                     <Shield className="h-3.5 w-3.5" />
                     <span>{retention}-day retention</span>
                   </div>
-                  <div className="h-1 w-1 rounded-full bg-border" />
+                  <div className="hidden sm:block h-1 w-1 rounded-full bg-border" />
                   <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
                     <Zap className="h-3.5 w-3.5" />
                     <span>Instant capture</span>
@@ -174,8 +174,8 @@ export default function DashboardPage() {
           </div>
 
           {/* Secondary Stats */}
-          <div className="lg:col-span-5 space-y-5">
-            <div className="relative overflow-hidden rounded-xl border border-border bg-card p-5 transition-all hover:border-cyan-500/20">
+          <div className="lg:col-span-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-4 sm:gap-5">
+            <div className="relative overflow-hidden rounded-xl border border-border bg-card p-4 sm:p-5 transition-all hover:border-cyan-500/20">
               <div className="absolute inset-0 bg-noise opacity-[0.02] pointer-events-none" />
               <div className="absolute top-0 right-0 h-32 w-32 -translate-y-12 translate-x-12 rounded-full bg-gradient-to-br from-cyan-500/10 to-transparent blur-2xl" />
 
@@ -183,7 +183,7 @@ export default function DashboardPage() {
                 <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-cyan-500/10">
                   <Activity className="h-5 w-5 text-cyan-400" />
                 </div>
-                <p className="mt-4 text-3xl font-bold tracking-tight">
+                <p className="mt-3 sm:mt-4 text-2xl sm:text-3xl font-bold tracking-tight">
                   {endpointsList.length > 0 ? "Live" : "—"}
                 </p>
                 <p className="mt-0.5 text-xs font-medium text-cyan-400/80 uppercase tracking-wider">
@@ -195,7 +195,7 @@ export default function DashboardPage() {
               </div>
             </div>
 
-            <div className="relative overflow-hidden rounded-xl border border-border bg-card p-5 transition-all hover:border-violet-500/20">
+            <div className="relative overflow-hidden rounded-xl border border-border bg-card p-4 sm:p-5 transition-all hover:border-violet-500/20">
               <div className="absolute inset-0 bg-noise opacity-[0.02] pointer-events-none" />
               <div className="absolute top-0 right-0 h-32 w-32 -translate-y-12 translate-x-12 rounded-full bg-gradient-to-br from-violet-500/10 to-transparent blur-2xl" />
 
@@ -203,7 +203,7 @@ export default function DashboardPage() {
                 <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-violet-500/10">
                   <Webhook className="h-5 w-5 text-violet-400" />
                 </div>
-                <p className="mt-4 text-3xl font-bold tracking-tight">
+                <p className="mt-3 sm:mt-4 text-2xl sm:text-3xl font-bold tracking-tight truncate">
                   {endpointsList.length > 0
                     ? endpointsList[0].name
                     : "—"}
@@ -221,35 +221,18 @@ export default function DashboardPage() {
           </div>
         </div>
 
-        {/* Quick Actions */}
-        <div className="mt-8 flex items-center gap-3">
-          <Button
-            variant="outline"
-            size="sm"
-            className="gap-1.5"
-            onClick={() => setDialogOpen(true)}
-          >
-            <Plus className="h-3.5 w-3.5" />
-            Create Endpoint
-          </Button>
-          <Button variant="ghost" size="sm" className="gap-1.5">
-            <Search className="h-3.5 w-3.5" />
-            Search
-          </Button>
-        </div>
-
         {/* Endpoints Section */}
-        <div className="mt-6">
-          <div className="flex items-center justify-between mb-4">
+        <div className="mt-6 sm:mt-8">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between mb-4">
             <h2 className="text-lg font-semibold">Your Endpoints</h2>
             {endpointsList.length > 0 && (
-              <div className="relative">
+              <div className="relative w-full sm:w-auto">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground/50" />
                 <Input
                   placeholder="Search endpoints..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="pl-9 h-9 w-64 bg-card border-border"
+                  className="pl-9 h-9 w-full sm:w-64 bg-card border-border"
                 />
               </div>
             )}
@@ -342,35 +325,37 @@ export default function DashboardPage() {
 
 function EmptyState({ onCreate }: { onCreate: () => void }) {
   return (
-    <div className="relative mt-8 overflow-hidden rounded-xl border border-border bg-card p-12">
+    <div className="relative mt-8 overflow-hidden rounded-xl border border-border bg-card p-6 sm:p-12">
       <div className="absolute inset-0 bg-noise opacity-[0.02] pointer-events-none" />
       <div className="absolute top-0 left-1/2 -translate-x-1/2 h-64 w-64 rounded-full bg-gradient-to-b from-primary/10 to-transparent blur-3xl" />
 
-      <div className="relative flex flex-col items-center justify-center py-8">
+      <div className="relative flex flex-col items-center justify-center py-4 sm:py-8">
         <div className="relative">
           <div className="absolute inset-0 rounded-full bg-primary/5 blur-2xl" />
-          <div className="relative flex h-24 w-24 items-center justify-center rounded-3xl border border-border bg-card">
-            <Radio className="h-10 w-10 text-muted-foreground/40" />
+          <div className="relative flex h-16 w-16 sm:h-24 sm:w-24 items-center justify-center rounded-2xl sm:rounded-3xl border border-border bg-card">
+            <Radio className="h-7 w-7 sm:h-10 sm:w-10 text-muted-foreground/40" />
           </div>
-          <div className="absolute -right-2 -top-2 flex h-8 w-8 items-center justify-center rounded-full bg-primary/10 ring-2 ring-background">
-            <Activity className="h-4 w-4 text-primary" />
+          <div className="absolute -right-1.5 -top-1.5 sm:-right-2 sm:-top-2 flex h-6 w-6 sm:h-8 sm:w-8 items-center justify-center rounded-full bg-primary/10 ring-2 ring-background">
+            <Activity className="h-3 w-3 sm:h-4 sm:w-4 text-primary" />
           </div>
         </div>
 
-        <h2 className="mt-8 text-xl font-semibold">No endpoints yet</h2>
+        <h2 className="mt-6 sm:mt-8 text-lg sm:text-xl font-semibold">No endpoints yet</h2>
         <p className="mt-2 max-w-md text-center text-sm text-muted-foreground leading-relaxed">
           Create your first endpoint to start capturing webhooks. You&apos;ll get an instant URL to receive incoming requests.
         </p>
 
-        <div className="mt-8 flex items-center gap-3 rounded-lg border border-dashed border-border bg-secondary/20 px-5 py-3">
-          <code className="font-mono text-sm text-muted-foreground">
-            hookrelay.dev/hooks/your-slug-here
-          </code>
-          <ArrowUpRight className="h-4 w-4 text-muted-foreground/50" />
+        <div className="mt-6 sm:mt-8 w-full max-w-xs sm:max-w-none">
+          <div className="flex items-center gap-2 sm:gap-3 rounded-lg border border-dashed border-border bg-secondary/20 px-3 sm:px-5 py-2.5 sm:py-3">
+            <code className="font-mono text-xs sm:text-sm text-muted-foreground truncate">
+              hookrelay.dev/hooks/your-slug-here
+            </code>
+            <ArrowUpRight className="h-3 w-3 sm:h-4 sm:w-4 shrink-0 text-muted-foreground/50" />
+          </div>
         </div>
 
         <Button
-          className="mt-8 gap-2 h-11 px-6"
+          className="mt-6 sm:mt-8 gap-2 h-10 sm:h-11 px-5 sm:px-6 w-full sm:w-auto"
           onClick={onCreate}
         >
           <Plus className="h-4 w-4" />

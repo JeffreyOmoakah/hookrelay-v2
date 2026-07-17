@@ -87,21 +87,21 @@ export default function APIKeysPage() {
   return (
     <div>
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-2xl font-bold tracking-tight">API Keys</h1>
           <p className="mt-0.5 text-sm text-muted-foreground">
             Manage keys for CI and programmatic access.
           </p>
         </div>
-        <Button className="gap-1.5" onClick={() => setCreateOpen(true)}>
+        <Button className="gap-1.5 w-full sm:w-auto" onClick={() => setCreateOpen(true)}>
           <Plus className="h-4 w-4" />
           Create new key
         </Button>
       </div>
 
-      {/* Keys table */}
-      <div className="mt-6 rounded-lg border border-border">
+      {/* Keys table - desktop */}
+      <div className="mt-6 hidden sm:block rounded-lg border border-border">
         <table className="w-full text-sm">
           <thead>
             <tr className="border-b border-border bg-secondary/30">
@@ -169,6 +169,44 @@ export default function APIKeysPage() {
             )}
           </tbody>
         </table>
+      </div>
+
+      {/* Keys cards - mobile */}
+      <div className="mt-6 space-y-3 sm:hidden">
+        {loading ? (
+          <div className="rounded-lg border border-border bg-card p-4 text-center text-sm text-muted-foreground">
+            Loading...
+          </div>
+        ) : keys.length === 0 ? (
+          <div className="rounded-lg border border-border bg-card p-4 text-center text-sm text-muted-foreground">
+            No API keys yet.
+          </div>
+        ) : (
+          keys.map((k) => (
+            <div key={k.id} className="rounded-lg border border-border bg-card p-4">
+              <div className="flex items-start justify-between">
+                <div className="flex-1 min-w-0">
+                  <p className="font-medium text-sm truncate">{k.name}</p>
+                  <p className="mt-1 font-mono text-xs text-muted-foreground truncate">
+                    {k.prefix}...
+                  </p>
+                </div>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="ml-2 text-xs text-destructive hover:text-destructive shrink-0"
+                  onClick={() => onRevoke(k.id)}
+                >
+                  Revoke
+                </Button>
+              </div>
+              <div className="mt-3 flex items-center gap-4 text-xs text-muted-foreground">
+                <span>Last used: {k.last_used ? timeAgo(k.last_used) : "Never"}</span>
+                <span>Created: {new Date(k.created_at).toLocaleDateString()}</span>
+              </div>
+            </div>
+          ))
+        )}
       </div>
 
       {/* CI usage snippet */}
