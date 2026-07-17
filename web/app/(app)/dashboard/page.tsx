@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useState, useCallback } from "react"
-import { Plus, Radio, Zap, Shield, Activity, ArrowUpRight } from "lucide-react"
+import { Plus, Radio, Zap, Shield, Activity, Search, ArrowUpRight, Webhook } from "lucide-react"
 import { endpoints as endpointsApi } from "@/lib/api"
 import { useAuth } from "@/hooks/use-auth"
 import { Button } from "@/components/ui/button"
@@ -39,6 +39,7 @@ export default function DashboardPage() {
   const [newName, setNewName] = useState("")
   const [creating, setCreating] = useState(false)
   const [error, setError] = useState("")
+  const [searchQuery, setSearchQuery] = useState("")
 
   const fetchEndpoints = useCallback(async () => {
     try {
@@ -81,86 +82,219 @@ export default function DashboardPage() {
 
   const plan = user?.plan ?? "free"
   const planLimit = PLAN_LIMITS[plan] ?? 1
-  const limitLabel = planLimit === -1 ? "∞" : String(planLimit)
   const retention = RETENTION_DAYS[plan] ?? 7
   const usageRatio = planLimit === -1 ? 0 : endpointsList.length / planLimit
 
+  const filteredEndpoints = endpointsList.filter((ep) =>
+    ep.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+    ep.slug.toLowerCase().includes(searchQuery.toLowerCase())
+  )
+
   return (
-    <div>
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight">Your Endpoints</h1>
-          <p className="mt-0.5 text-sm text-muted-foreground">
-            Manage your webhook capture URLs
-          </p>
-        </div>
-        <Button
-          onClick={() => setDialogOpen(true)}
-          className="gap-1.5"
-        >
-          <Plus className="h-4 w-4" />
-          New Endpoint
-        </Button>
-      </div>
+    <div className="relative">
+      <div className="absolute inset-0 bg-noise opacity-[0.015] pointer-events-none" />
 
-      <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <StatCard
-          icon={<Radio className="h-5 w-5" />}
-          accent="green"
-          label="ENDPOINTS"
-          value={`${endpointsList.length}`}
-          sub={`of ${limitLabel} available`}
-          progress={planLimit === -1 ? undefined : usageRatio}
-        />
-        <StatCard
-          icon={<Shield className="h-5 w-5" />}
-          accent="cyan"
-          label="PLAN"
-          value={capitalize(plan)}
-          sub={`${retention}-day retention`}
-        />
-        <StatCard
-          icon={<Zap className="h-5 w-5" />}
-          accent="violet"
-          label="LATEST"
-          value={
-            endpointsList.length > 0
-              ? endpointsList[0].name
-              : "—"
-          }
-          sub={
-            endpointsList.length > 0
-              ? `Created ${timeAgo(endpointsList[0].created_at)}`
-              : "No endpoints yet"
-          }
-        />
-      </div>
-
-      {loading ? (
-        <div className="mt-12 flex flex-col items-center justify-center py-16">
-          <div className="h-8 w-8 animate-spin rounded-full border-2 border-primary border-t-transparent" />
-          <p className="mt-3 text-sm text-muted-foreground">
-            Loading endpoints...
-          </p>
+      <div className="relative">
+        {/* Header */}
+        <div className="flex items-start justify-between">
+          <div>
+            <h1 className="text-3xl font-bold tracking-tight">Dashboard</h1>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Welcome back{user?.name ? `, ${user.name}` : ""}. Here&apos;s what&apos;s happening.
+            </p>
+          </div>
+          <Button
+            onClick={() => setDialogOpen(true)}
+            className="gap-1.5 h-10 px-5"
+          >
+            <Plus className="h-4 w-4" />
+            New Endpoint
+          </Button>
         </div>
-      ) : endpointsList.length === 0 ? (
-        <EmptyState onCreate={() => setDialogOpen(true)} />
-      ) : (
-        <div className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-2">
-          {endpointsList.map((ep, i) => (
-            <div
-              key={ep.id}
-              className="animate-fade-in-up"
-              style={{ animationDelay: `${i * 60}ms` }}
-            >
-              <EndpointCard
-                endpoint={ep}
-                onDelete={onDelete}
-              />
+
+        {/* Hero Stats Section */}
+        <div className="mt-8 grid grid-cols-1 gap-5 lg:grid-cols-12">
+          {/* Large Primary Stat */}
+          <div className="lg:col-span-7">
+            <div className="relative h-full overflow-hidden rounded-xl border border-border bg-card p-6 transition-all hover:border-primary/20">
+              <div className="absolute inset-0 bg-noise opacity-[0.02] pointer-events-none" />
+              <div className="absolute top-0 right-0 h-40 w-40 -translate-y-16 translate-x-16 rounded-full bg-gradient-to-br from-green-500/10 to-transparent blur-2xl" />
+
+              <div className="relative">
+                <div className="flex items-center justify-between">
+                  <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-green-500/10">
+                    <Radio className="h-6 w-6 text-green-400" />
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <span className="h-2 w-2 rounded-full bg-green-500 animate-pulse" />
+                    <span className="text-xs font-medium text-green-400">Active</span>
+                  </div>
+                </div>
+
+                <div className="mt-6">
+                  <p className="text-5xl font-bold tracking-tight">
+                    {endpointsList.length}
+                  </p>
+                  <p className="mt-1 text-sm font-medium text-muted-foreground">
+                    Active Endpoints
+                  </p>
+                  <p className="mt-0.5 text-xs text-muted-foreground/70">
+                    {planLimit === -1 ? "Unlimited" : `${endpointsList.length} of ${planLimit}`} on {capitalize(plan)} plan
+                  </p>
+                </div>
+
+                {planLimit !== -1 && (
+                  <div className="mt-6">
+                    <div className="flex items-center justify-between text-xs text-muted-foreground mb-2">
+                      <span>Usage</span>
+                      <span>{Math.round(usageRatio * 100)}%</span>
+                    </div>
+                    <div className="h-2 w-full overflow-hidden rounded-full bg-green-500/10">
+                      <div
+                        className="h-full rounded-full bg-gradient-to-r from-green-500 to-green-400 transition-all duration-500"
+                        style={{ width: `${Math.min(usageRatio * 100, 100)}%` }}
+                      />
+                    </div>
+                  </div>
+                )}
+
+                <div className="mt-6 flex items-center gap-3">
+                  <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                    <Shield className="h-3.5 w-3.5" />
+                    <span>{retention}-day retention</span>
+                  </div>
+                  <div className="h-1 w-1 rounded-full bg-border" />
+                  <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                    <Zap className="h-3.5 w-3.5" />
+                    <span>Instant capture</span>
+                  </div>
+                </div>
+              </div>
             </div>
-          ))}
+          </div>
+
+          {/* Secondary Stats */}
+          <div className="lg:col-span-5 space-y-5">
+            <div className="relative overflow-hidden rounded-xl border border-border bg-card p-5 transition-all hover:border-cyan-500/20">
+              <div className="absolute inset-0 bg-noise opacity-[0.02] pointer-events-none" />
+              <div className="absolute top-0 right-0 h-32 w-32 -translate-y-12 translate-x-12 rounded-full bg-gradient-to-br from-cyan-500/10 to-transparent blur-2xl" />
+
+              <div className="relative">
+                <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-cyan-500/10">
+                  <Activity className="h-5 w-5 text-cyan-400" />
+                </div>
+                <p className="mt-4 text-3xl font-bold tracking-tight">
+                  {endpointsList.length > 0 ? "Live" : "—"}
+                </p>
+                <p className="mt-0.5 text-xs font-medium text-cyan-400/80 uppercase tracking-wider">
+                  Status
+                </p>
+                <p className="mt-2 text-xs text-muted-foreground">
+                  Real-time webhook streaming
+                </p>
+              </div>
+            </div>
+
+            <div className="relative overflow-hidden rounded-xl border border-border bg-card p-5 transition-all hover:border-violet-500/20">
+              <div className="absolute inset-0 bg-noise opacity-[0.02] pointer-events-none" />
+              <div className="absolute top-0 right-0 h-32 w-32 -translate-y-12 translate-x-12 rounded-full bg-gradient-to-br from-violet-500/10 to-transparent blur-2xl" />
+
+              <div className="relative">
+                <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-violet-500/10">
+                  <Webhook className="h-5 w-5 text-violet-400" />
+                </div>
+                <p className="mt-4 text-3xl font-bold tracking-tight">
+                  {endpointsList.length > 0
+                    ? endpointsList[0].name
+                    : "—"}
+                </p>
+                <p className="mt-0.5 text-xs font-medium text-violet-400/80 uppercase tracking-wider">
+                  Latest Endpoint
+                </p>
+                <p className="mt-2 text-xs text-muted-foreground">
+                  {endpointsList.length > 0
+                    ? `Created ${timeAgo(endpointsList[0].created_at)}`
+                    : "No endpoints yet"}
+                </p>
+              </div>
+            </div>
+          </div>
         </div>
-      )}
+
+        {/* Quick Actions */}
+        <div className="mt-8 flex items-center gap-3">
+          <Button
+            variant="outline"
+            size="sm"
+            className="gap-1.5"
+            onClick={() => setDialogOpen(true)}
+          >
+            <Plus className="h-3.5 w-3.5" />
+            Create Endpoint
+          </Button>
+          <Button variant="ghost" size="sm" className="gap-1.5">
+            <Search className="h-3.5 w-3.5" />
+            Search
+          </Button>
+        </div>
+
+        {/* Endpoints Section */}
+        <div className="mt-6">
+          <div className="flex items-center justify-between mb-4">
+            <h2 className="text-lg font-semibold">Your Endpoints</h2>
+            {endpointsList.length > 0 && (
+              <div className="relative">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground/50" />
+                <Input
+                  placeholder="Search endpoints..."
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  className="pl-9 h-9 w-64 bg-card border-border"
+                />
+              </div>
+            )}
+          </div>
+
+          {loading ? (
+            <div className="flex flex-col items-center justify-center py-20">
+              <div className="relative">
+                <div className="absolute inset-0 rounded-full bg-primary/5 blur-xl" />
+                <div className="relative h-10 w-10 animate-spin rounded-full border-2 border-primary border-t-transparent" />
+              </div>
+              <p className="mt-4 text-sm text-muted-foreground">
+                Loading endpoints...
+              </p>
+            </div>
+          ) : endpointsList.length === 0 ? (
+            <EmptyState onCreate={() => setDialogOpen(true)} />
+          ) : filteredEndpoints.length === 0 ? (
+            <div className="flex flex-col items-center justify-center py-16">
+              <Search className="h-10 w-10 text-muted-foreground/30" />
+              <p className="mt-4 text-sm font-medium text-muted-foreground">
+                No endpoints found
+              </p>
+              <p className="mt-1 text-xs text-muted-foreground/60">
+                Try a different search term
+              </p>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+              {filteredEndpoints.map((ep, i) => (
+                <div
+                  key={ep.id}
+                  className="animate-fade-in-up"
+                  style={{ animationDelay: `${i * 60}ms` }}
+                >
+                  <EndpointCard
+                    endpoint={ep}
+                    onDelete={onDelete}
+                  />
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
 
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
         <DialogContent>
@@ -183,7 +317,9 @@ export default function DashboardPage() {
               />
             </div>
             {error && (
-              <p className="text-sm text-destructive">{error}</p>
+              <div className="rounded-md border border-destructive/20 bg-destructive/5 px-3 py-2 text-sm text-destructive">
+                {error}
+              </div>
             )}
             <div className="flex justify-end gap-2">
               <Button
@@ -204,101 +340,43 @@ export default function DashboardPage() {
   )
 }
 
-function StatCard({
-  icon,
-  accent,
-  label,
-  value,
-  sub,
-  progress,
-}: {
-  icon: React.ReactNode
-  accent: "green" | "cyan" | "violet"
-  label: string
-  value: string
-  sub: string
-  progress?: number
-}) {
-  const accentStyles = {
-    green: {
-      icon: "bg-green-500/10 text-green-400",
-      bar: "bg-green-500",
-      barTrack: "bg-green-500/10",
-    },
-    cyan: {
-      icon: "bg-cyan-500/10 text-cyan-400",
-      bar: "bg-cyan-500",
-      barTrack: "bg-cyan-500/10",
-    },
-    violet: {
-      icon: "bg-violet-500/10 text-violet-400",
-      bar: "bg-violet-500",
-      barTrack: "bg-violet-500/10",
-    },
-  }
-
-  const s = accentStyles[accent]
-
-  return (
-    <div className="relative overflow-hidden rounded-lg border border-border bg-card p-4 transition-colors hover:border-[#2a2a2a]">
-      <div className="absolute top-0 right-0 h-24 w-24 -translate-y-8 translate-x-8 rounded-full bg-gradient-to-br from-white/[0.02] to-transparent pointer-events-none" />
-
-      <div className="flex items-start justify-between">
-        <div className={`flex h-9 w-9 items-center justify-center rounded-md ${s.icon}`}>
-          {icon}
-        </div>
-      </div>
-
-      <p className="mt-3 text-2xl font-bold tracking-tight">{value}</p>
-      <p className="mt-0.5 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/70">
-        {label}
-      </p>
-      <p className="mt-1.5 text-xs text-muted-foreground">{sub}</p>
-
-      {progress !== undefined && (
-        <div className={`mt-3 h-1 w-full overflow-hidden rounded-full ${s.barTrack}`}>
-          <div
-            className={`h-full rounded-full transition-all duration-500 ${s.bar}`}
-            style={{ width: `${Math.min(progress * 100, 100)}%` }}
-          />
-        </div>
-      )}
-    </div>
-  )
-}
-
 function EmptyState({ onCreate }: { onCreate: () => void }) {
   return (
-    <div className="mt-16 flex flex-col items-center justify-center py-16">
-      <div className="relative">
-        <div className="absolute inset-0 rounded-full bg-primary/5 blur-2xl" />
-        <div className="relative flex h-20 w-20 items-center justify-center rounded-2xl border border-border bg-card">
-          <Radio className="h-9 w-9 text-muted-foreground/50" />
+    <div className="relative mt-8 overflow-hidden rounded-xl border border-border bg-card p-12">
+      <div className="absolute inset-0 bg-noise opacity-[0.02] pointer-events-none" />
+      <div className="absolute top-0 left-1/2 -translate-x-1/2 h-64 w-64 rounded-full bg-gradient-to-b from-primary/10 to-transparent blur-3xl" />
+
+      <div className="relative flex flex-col items-center justify-center py-8">
+        <div className="relative">
+          <div className="absolute inset-0 rounded-full bg-primary/5 blur-2xl" />
+          <div className="relative flex h-24 w-24 items-center justify-center rounded-3xl border border-border bg-card">
+            <Radio className="h-10 w-10 text-muted-foreground/40" />
+          </div>
+          <div className="absolute -right-2 -top-2 flex h-8 w-8 items-center justify-center rounded-full bg-primary/10 ring-2 ring-background">
+            <Activity className="h-4 w-4 text-primary" />
+          </div>
         </div>
-        <div className="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full bg-primary/10">
-          <Activity className="h-3 w-3 text-primary" />
+
+        <h2 className="mt-8 text-xl font-semibold">No endpoints yet</h2>
+        <p className="mt-2 max-w-md text-center text-sm text-muted-foreground leading-relaxed">
+          Create your first endpoint to start capturing webhooks. You&apos;ll get an instant URL to receive incoming requests.
+        </p>
+
+        <div className="mt-8 flex items-center gap-3 rounded-lg border border-dashed border-border bg-secondary/20 px-5 py-3">
+          <code className="font-mono text-sm text-muted-foreground">
+            hookrelay.dev/hooks/your-slug-here
+          </code>
+          <ArrowUpRight className="h-4 w-4 text-muted-foreground/50" />
         </div>
+
+        <Button
+          className="mt-8 gap-2 h-11 px-6"
+          onClick={onCreate}
+        >
+          <Plus className="h-4 w-4" />
+          Create your first endpoint
+        </Button>
       </div>
-
-      <h2 className="mt-6 text-lg font-semibold">No endpoints yet</h2>
-      <p className="mt-1.5 max-w-xs text-center text-sm text-muted-foreground">
-        Create your first endpoint to start capturing webhooks. You&apos;ll get an instant URL.
-      </p>
-
-      <div className="mt-6 flex items-center gap-2 rounded-lg border border-dashed border-border bg-secondary/20 px-4 py-2.5">
-        <code className="font-mono text-xs text-muted-foreground">
-          hookrelay.dev/hooks/your-slug-here
-        </code>
-        <ArrowUpRight className="h-3 w-3 text-muted-foreground/50" />
-      </div>
-
-      <Button
-        className="mt-6 gap-1.5"
-        onClick={onCreate}
-      >
-        <Plus className="h-4 w-4" />
-        Create your first endpoint
-      </Button>
     </div>
   )
 }
