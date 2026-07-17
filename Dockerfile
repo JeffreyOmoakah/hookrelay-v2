@@ -24,4 +24,4 @@ COPY --from=builder /app/internal/adapters/postgresql/migrations ./internal/adap
 RUN chmod +x ./server /usr/local/bin/goose
 EXPOSE 8080
 ENV GOOSE_DRIVER=postgres
-CMD ["sh", "-c", "goose -dir /app/internal/adapters/postgresql/migrations postgres \"$DATABASE_URL\" up && ./server"]
+CMD ["sh", "-c", "GOOSE_DBSTRING=\"$DATABASE_URL\" goose -dir /app/internal/adapters/postgresql/migrations up && ./server"]
