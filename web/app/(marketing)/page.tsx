@@ -92,7 +92,7 @@ export default function LandingPage() {
                 <ArrowRight className="h-4 w-4" />
               </Button>
             </Link>
-            <Link href="https://github.com" target="_blank">
+            <Link href="/docs">
               <Button variant="outline" size="lg" className="h-11 px-7">
                 View docs
               </Button>

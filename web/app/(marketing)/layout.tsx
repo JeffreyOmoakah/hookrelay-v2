@@ -21,6 +21,15 @@ export default function MarketingLayout({
           </Link>
 
           <nav className="flex items-center gap-1">
+            <Link href="/docs">
+              <Button
+                variant="ghost"
+                size="sm"
+                className="text-muted-foreground hover:text-foreground"
+              >
+                Docs
+              </Button>
+            </Link>
             <Link href="/pricing">
               <Button
                 variant="ghost"

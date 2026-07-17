@@ -11,6 +11,7 @@ import {
   Menu,
   X,
   Shield,
+  BookOpen,
 } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { useAuth, AuthProvider } from "@/hooks/use-auth"
@@ -20,6 +21,7 @@ import { useState } from "react"
 const NAV_ITEMS = [
   { label: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
   { label: "Endpoints", href: "/dashboard", icon: Radio },
+  { label: "Documentation", href: "/docs", icon: BookOpen },
 ]
 
 const SETTINGS_ITEMS = [
