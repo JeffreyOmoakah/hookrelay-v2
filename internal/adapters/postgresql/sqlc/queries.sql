@@ -312,3 +312,64 @@ WHERE id      = $1
 -- name: DeleteAllAPIKeysByUserID :exec
 DELETE FROM api_keys
 WHERE user_id = $1;
+
+-- name: CreateTunnel :one
+INSERT INTO tunnels (
+    user_id,
+    slug,
+    custom
+) VALUES (
+    $1, $2, $3
+)
+RETURNING *;
+
+-- name: GetTunnelBySlug :one
+SELECT id, created_at, updated_at, user_id, slug, custom, status,
+       local_port_hint, last_connected_at, last_disconnected_at
+FROM tunnels
+WHERE slug = $1
+LIMIT 1;
+
+-- name: GetTunnelByID :one
+SELECT id, created_at, updated_at, user_id, slug, custom, status,
+       local_port_hint, last_connected_at, last_disconnected_at
+FROM tunnels
+WHERE id = $1
+LIMIT 1;
+
+-- name: ListTunnelsByUser :many
+SELECT id, created_at, updated_at, user_id, slug, custom, status,
+       local_port_hint, last_connected_at, last_disconnected_at
+FROM tunnels
+WHERE user_id = $1
+ORDER BY created_at DESC;
+
+-- name: UpdateTunnelStatus :one
+UPDATE tunnels
+SET status = $2
+WHERE id = $1
+RETURNING id, status, updated_at;
+
+-- name: UpdateTunnelConnected :one
+UPDATE tunnels
+SET status            = 'active',
+    local_port_hint   = $2,
+    last_connected_at = NOW()
+WHERE id = $1
+RETURNING id, status, local_port_hint, last_connected_at, updated_at;
+
+-- name: UpdateTunnelDisconnected :one
+UPDATE tunnels
+SET status               = 'inactive',
+    last_disconnected_at = NOW()
+WHERE id = $1
+RETURNING id, status, last_disconnected_at, updated_at;
+
+-- name: DeleteTunnel :exec
+DELETE FROM tunnels
+WHERE id      = $1
+  AND user_id = $2;
+
+-- name: DeleteAllTunnelsByUserID :exec
+DELETE FROM tunnels
+WHERE user_id = $1;
