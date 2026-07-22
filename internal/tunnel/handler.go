@@ -1,23 +1,33 @@
 package tunnel
 
 import (
+	"context"
 	"errors"
 	"log/slog"
 	"net/http"
+	"strings"
 
 	"github.com/JeffreyOmoakah/hookrelay-v2.git/internal/auth"
 	pkgjson "github.com/JeffreyOmoakah/hookrelay-v2.git/internal/pkg/json"
+	"github.com/coder/websocket"
 	"github.com/go-chi/chi/v5"
 	"github.com/jackc/pgx/v5/pgtype"
 )
 
 type Handler struct {
-	svc    Service
-	logger *slog.Logger
+	svc         Service
+	registry    *Registry
+	apiKeySvc   APIKeyVerifier
+	logger      *slog.Logger
 }
 
-func NewHandler(svc Service, logger *slog.Logger) *Handler {
-	return &Handler{svc: svc, logger: logger}
+func NewHandler(svc Service, registry *Registry, apiKeySvc APIKeyVerifier, logger *slog.Logger) *Handler {
+	return &Handler{
+		svc:       svc,
+		registry:  registry,
+		apiKeySvc: apiKeySvc,
+		logger:    logger,
+	}
 }
 
 func (h *Handler) List(w http.ResponseWriter, r *http.Request) {
@@ -97,4 +107,99 @@ func (h *Handler) Delete(w http.ResponseWriter, r *http.Request) {
 	}
 
 	w.WriteHeader(http.StatusNoContent)
+}
+
+func (h *Handler) Connect(w http.ResponseWriter, r *http.Request) {
+	token := extractBearerToken(r)
+	if token == "" {
+		http.Error(w, "API key required", http.StatusUnauthorized)
+		return
+	}
+
+	user, err := h.apiKeySvc.Verify(r.Context(), token)
+	if err != nil {
+		http.Error(w, "invalid API key", http.StatusUnauthorized)
+		return
+	}
+
+	tunnels, err := h.svc.List(r.Context(), user.ID)
+	if err != nil {
+		h.logger.Error("failed to list tunnels", "error", err)
+		http.Error(w, "internal server error", http.StatusInternalServerError)
+		return
+	}
+
+	var t Tunnel
+	var found bool
+	for _, tunnel := range tunnels {
+		if tunnel.Custom {
+			t = tunnel
+			found = true
+			break
+		}
+	}
+
+	if !found {
+		t, err = h.svc.CreateEphemeral(r.Context(), user.ID)
+		if err != nil {
+			h.logger.Error("failed to create ephemeral tunnel", "error", err)
+			http.Error(w, "internal server error", http.StatusInternalServerError)
+			return
+		}
+	}
+
+	if _, ok := h.registry.Get(t.Slug); ok {
+		http.Error(w, "tunnel already connected", http.StatusConflict)
+		return
+	}
+
+	c := &Conn{
+		Slug:    t.Slug,
+		pending: make(map[string]chan FrameResponse),
+	}
+
+	wsConn, err := websocket.Accept(w, r, &websocket.AcceptOptions{
+		InsecureSkipVerify: true,
+	})
+	if err != nil {
+		h.logger.Error("failed to upgrade websocket", "error", err)
+		return
+	}
+
+	c.WS = wsConn
+	h.registry.Register(t.Slug, c)
+
+	if err := h.svc.MarkConnected(r.Context(), t.ID, 0); err != nil {
+		h.logger.Error("failed to mark tunnel connected", "error", err)
+	}
+
+	h.logger.Info("tunnel connected", "slug", t.Slug, "user_id", user.ID)
+
+	go h.handleWSConnection(context.Background(), c, t.ID)
+}
+
+func (h *Handler) handleWSConnection(ctx context.Context, c *Conn, tunnelID pgtype.UUID) {
+	defer func() {
+		c.WS.Close(websocket.StatusNormalClosure, "")
+		h.registry.Unregister(c.Slug)
+		if err := h.svc.MarkDisconnected(context.Background(), tunnelID); err != nil {
+			h.logger.Error("failed to mark tunnel disconnected", "error", err)
+		}
+		h.logger.Info("tunnel disconnected", "slug", c.Slug)
+	}()
+
+	for {
+		_, _, err := c.WS.Read(ctx)
+		if err != nil {
+			return
+		}
+	}
+}
+
+func extractBearerToken(r *http.Request) string {
+	h := r.Header.Get("Authorization")
+	if strings.HasPrefix(h, "Bearer ") {
+		return strings.TrimPrefix(h, "Bearer ")
+	}
+	return ""
 }
