@@ -21,6 +21,7 @@ type Handler struct {
 	apiKeySvc         APIKeyVerifier
 	logger            *slog.Logger
 	heartbeatInterval time.Duration
+	requestTimeout    time.Duration
 }
 
 func NewHandler(svc Service, registry *Registry, apiKeySvc APIKeyVerifier, logger *slog.Logger) *Handler {
@@ -30,6 +31,7 @@ func NewHandler(svc Service, registry *Registry, apiKeySvc APIKeyVerifier, logge
 		apiKeySvc:         apiKeySvc,
 		logger:            logger,
 		heartbeatInterval: 30 * time.Second,
+		requestTimeout:    30 * time.Second,
 	}
 }
 
@@ -160,11 +162,6 @@ func (h *Handler) Connect(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	c := &Conn{
-		Slug:    t.Slug,
-		pending: make(map[string]chan FrameResponse),
-	}
-
 	wsConn, err := websocket.Accept(w, r, &websocket.AcceptOptions{
 		InsecureSkipVerify: true,
 	})
@@ -173,7 +170,7 @@ func (h *Handler) Connect(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	c.WS = wsConn
+	c := NewConn(t.Slug, wsConn, h.requestTimeout)
 	h.registry.Register(t.Slug, c)
 
 	if err := h.svc.MarkConnected(r.Context(), t.ID, 0); err != nil {
@@ -191,10 +188,16 @@ func (h *Handler) handleWSConnection(ctx context.Context, c *Conn, tunnelID pgty
 	go func() {
 		defer close(done)
 		for {
-			_, _, err := c.WS.Read(ctx)
+			_, data, err := c.WS.Read(ctx)
 			if err != nil {
 				return
 			}
+			resp, err := DecodeFrameResponse(data)
+			if err != nil {
+				h.logger.Error("failed to decode frame response", "error", err, "slug", c.Slug)
+				continue
+			}
+			c.HandleResponse(resp)
 		}
 	}()
 
@@ -220,6 +223,7 @@ func (h *Handler) handleWSConnection(ctx context.Context, c *Conn, tunnelID pgty
 }
 
 func (h *Handler) cleanup(c *Conn, tunnelID pgtype.UUID) {
+	c.Close()
 	c.WS.Close(websocket.StatusNormalClosure, "")
 	h.registry.Unregister(c.Slug)
 	if err := h.svc.MarkDisconnected(context.Background(), tunnelID); err != nil {
