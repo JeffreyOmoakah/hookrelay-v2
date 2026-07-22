@@ -29,3 +29,7 @@ type Tunnel struct {
 type ReserveSlugRequest struct {
 	Slug string `json:"slug"`
 }
+
+type Conn struct {
+	Slug string
+}
