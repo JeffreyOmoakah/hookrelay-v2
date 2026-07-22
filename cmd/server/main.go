@@ -6,6 +6,7 @@ import (
 	"os"
 
 	"github.com/JeffreyOmoakah/hookrelay-v2.git/internal/pkg/env"
+	"github.com/JeffreyOmoakah/hookrelay-v2.git/internal/tunnel"
 	"github.com/hibiken/asynq"
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
@@ -89,13 +90,16 @@ func main() {
 	asynqClient := asynq.NewClient(asynqRedisOpt)
 	defer asynqClient.Close()
 
+	tunnelRegistry := tunnel.NewRegistry()
+
 	api := application{
-		config:      cfg,
-		db:          pool,
-		redis:       rdb,
-		asynqClient: asynqClient,
-		asynqRedis:  asynqRedisOpt,
-		logger:      logger,
+		config:         cfg,
+		db:             pool,
+		redis:          rdb,
+		asynqClient:    asynqClient,
+		asynqRedis:     asynqRedisOpt,
+		logger:         logger,
+		tunnelRegistry: tunnelRegistry,
 	}
 	
 	logger.Info("server starting", "addr", cfg.addr)

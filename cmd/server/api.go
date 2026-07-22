@@ -28,12 +28,13 @@ import (
 )
 
 type application struct {
-	config      config
-	db          *pgxpool.Pool
-	redis       *redis.Client
-	asynqClient *asynq.Client
-	asynqRedis  asynq.RedisClientOpt
-	logger      *slog.Logger
+	config         config
+	db             *pgxpool.Pool
+	redis          *redis.Client
+	asynqClient    *asynq.Client
+	asynqRedis     asynq.RedisClientOpt
+	logger         *slog.Logger
+	tunnelRegistry *tunnel.Registry
 }
 
 type config struct {
@@ -165,9 +166,8 @@ func (app *application) mount() http.Handler {
 	billingHandler := billing.NewHandler(billingSvc, app.logger)
 
 	// Tunnel
-	tunnelRegistry := tunnel.NewRegistry()
 	tunnelSvc := tunnel.NewService(queries, app.logger)
-	tunnelHandler := tunnel.NewHandler(tunnelSvc, tunnelRegistry, apiKeySvc, app.logger)
+	tunnelHandler := tunnel.NewHandler(tunnelSvc, app.tunnelRegistry, apiKeySvc, app.logger)
 	if app.config.tunnel.heartbeatIntervalSeconds > 0 {
 		tunnelHandler.SetHeartbeatInterval(time.Duration(app.config.tunnel.heartbeatIntervalSeconds) * time.Second)
 	}
@@ -272,12 +272,18 @@ func (app *application) healthCheck(w http.ResponseWriter, r *http.Request) {
         httpStatus = http.StatusServiceUnavailable
     }
 
+    activeTunnels := 0
+    if app.tunnelRegistry != nil {
+        activeTunnels = app.tunnelRegistry.Count()
+    }
+
     w.Header().Set("Content-Type", "application/json")
     w.WriteHeader(httpStatus)
-    json.NewEncoder(w).Encode(map[string]string{
-        "status": status,
-        "db":     dbStatus,
-        "redis":  redisStatus,
+    json.NewEncoder(w).Encode(map[string]any{
+        "status":         status,
+        "db":             dbStatus,
+        "redis":          redisStatus,
+        "active_tunnels": activeTunnels,
     })
 }
 
