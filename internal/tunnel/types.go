@@ -46,19 +46,19 @@ type Conn struct {
 }
 
 type FrameRequest struct {
-	ID      string              `json:"id"`
-	Method  string              `json:"method"`
-	Path    string              `json:"path"`
-	Headers map[string][]string `json:"headers"`
-	Body    []byte              `json:"body"`
+	ID      string              `json:"id" msgpack:"id"`
+	Method  string              `json:"method" msgpack:"method"`
+	Path    string              `json:"path" msgpack:"path"`
+	Headers map[string][]string `json:"headers" msgpack:"headers"`
+	Body    []byte              `json:"body" msgpack:"body"`
 }
 
 type FrameResponse struct {
-	ID         string              `json:"id"`
-	StatusCode int                 `json:"status_code"`
-	Headers    map[string][]string `json:"headers"`
-	Body       []byte              `json:"body"`
-	Error      string              `json:"error,omitempty"`
+	ID         string              `json:"id" msgpack:"id"`
+	StatusCode int                 `json:"status_code" msgpack:"status_code"`
+	Headers    map[string][]string `json:"headers" msgpack:"headers"`
+	Body       []byte              `json:"body" msgpack:"body"`
+	Error      string              `json:"error,omitempty" msgpack:"error,omitempty"`
 }
 
 type APIKeyVerifier interface {
