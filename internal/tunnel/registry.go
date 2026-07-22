@@ -29,3 +29,9 @@ func (r *Registry) Get(slug string) (*Conn, bool) {
 	c, ok := r.conns[slug]
 	return c, ok
 }
+
+func (r *Registry) Count() int {
+	r.mu.RLock()
+	defer r.mu.RUnlock()
+	return len(r.conns)
+}

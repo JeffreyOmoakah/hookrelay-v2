@@ -150,3 +150,65 @@ func TestRegistryConcurrentFinalState(t *testing.T) {
 		t.Fatalf("expected %d conns in registry, got %d", n, count)
 	}
 }
+
+func TestRegistryCountEmpty(t *testing.T) {
+	r := NewRegistry()
+	if got := r.Count(); got != 0 {
+		t.Fatalf("expected count 0, got %d", got)
+	}
+}
+
+func TestRegistryCountAfterRegister(t *testing.T) {
+	r := NewRegistry()
+	r.Register("a", &Conn{Slug: "a"})
+	r.Register("b", &Conn{Slug: "b"})
+	r.Register("c", &Conn{Slug: "c"})
+
+	if got := r.Count(); got != 3 {
+		t.Fatalf("expected count 3, got %d", got)
+	}
+}
+
+func TestRegistryCountAfterUnregister(t *testing.T) {
+	r := NewRegistry()
+	r.Register("a", &Conn{Slug: "a"})
+	r.Register("b", &Conn{Slug: "b"})
+
+	r.Unregister("a")
+
+	if got := r.Count(); got != 1 {
+		t.Fatalf("expected count 1, got %d", got)
+	}
+}
+
+func TestRegistryCountConcurrent(t *testing.T) {
+	r := NewRegistry()
+	const n = 100
+
+	var wg sync.WaitGroup
+	wg.Add(n)
+	for i := 0; i < n; i++ {
+		go func(id int) {
+			defer wg.Done()
+			slug := fmt.Sprintf("count-%d", id)
+			r.Register(slug, &Conn{Slug: slug})
+		}(i)
+	}
+	wg.Wait()
+
+	counts := make([]int, 50)
+	wg.Add(50)
+	for i := 0; i < 50; i++ {
+		go func(idx int) {
+			defer wg.Done()
+			counts[idx] = r.Count()
+		}(i)
+	}
+	wg.Wait()
+
+	for i, c := range counts {
+		if c != n {
+			t.Fatalf("counts[%d] = %d, want %d", i, c, n)
+		}
+	}
+}
