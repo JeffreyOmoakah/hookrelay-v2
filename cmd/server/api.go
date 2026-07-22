@@ -158,8 +158,9 @@ func (app *application) mount() http.Handler {
 	billingHandler := billing.NewHandler(billingSvc, app.logger)
 
 	// Tunnel
+	tunnelRegistry := tunnel.NewRegistry()
 	tunnelSvc := tunnel.NewService(queries, app.logger)
-	tunnelHandler := tunnel.NewHandler(tunnelSvc, app.logger)
+	tunnelHandler := tunnel.NewHandler(tunnelSvc, tunnelRegistry, apiKeySvc, app.logger)
 
 	// Public — capture incoming webhooks (no auth)
 	r.Post("/hooks/{slug}", captureHandler.Capture)
@@ -219,6 +220,9 @@ func (app *application) mount() http.Handler {
 
     // SSE stream — outside timeout middleware, auth only
     r.With(authMW.RequireAuth).Get("/api/v1/endpoints/{id}/stream", sseHandler.Stream)
+
+    // Tunnel WebSocket — outside timeout middleware, API key auth only
+    r.Get("/api/v1/tunnels/connect", tunnelHandler.Connect)
 
     // Billing checkout — session auth required
     r.Route("/billing", func(r chi.Router) {
