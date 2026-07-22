@@ -1,10 +1,18 @@
 package tunnel
 
 import (
+	"context"
+	"errors"
+	"sync"
 	"time"
 
+	"github.com/coder/websocket"
 	"github.com/jackc/pgx/v5/pgtype"
+
+	repo "github.com/JeffreyOmoakah/hookrelay-v2.git/internal/adapters/postgresql/sqlc"
 )
+
+var ErrInvalidAPIKey = errors.New("invalid API key")
 
 type Status string
 
@@ -31,5 +39,28 @@ type ReserveSlugRequest struct {
 }
 
 type Conn struct {
-	Slug string
+	Slug    string
+	WS      *websocket.Conn
+	mu      sync.Mutex
+	pending map[string]chan FrameResponse
+}
+
+type FrameRequest struct {
+	ID      string              `json:"id"`
+	Method  string              `json:"method"`
+	Path    string              `json:"path"`
+	Headers map[string][]string `json:"headers"`
+	Body    []byte              `json:"body"`
+}
+
+type FrameResponse struct {
+	ID         string              `json:"id"`
+	StatusCode int                 `json:"status_code"`
+	Headers    map[string][]string `json:"headers"`
+	Body       []byte              `json:"body"`
+	Error      string              `json:"error,omitempty"`
+}
+
+type APIKeyVerifier interface {
+	Verify(ctx context.Context, rawKey string) (repo.GetUserByIDRow, error)
 }
