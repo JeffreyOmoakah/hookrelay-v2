@@ -73,6 +73,8 @@ type flutterwaveConfig struct {
 
 type tunnelConfig struct {
 	heartbeatIntervalSeconds int
+	maxBodyBytes             int
+	requestTimeoutSeconds    int
 }
 
 func (app *application) mount() http.Handler {
@@ -169,6 +171,12 @@ func (app *application) mount() http.Handler {
 	if app.config.tunnel.heartbeatIntervalSeconds > 0 {
 		tunnelHandler.SetHeartbeatInterval(time.Duration(app.config.tunnel.heartbeatIntervalSeconds) * time.Second)
 	}
+	if app.config.tunnel.requestTimeoutSeconds > 0 {
+		tunnelHandler.SetRequestTimeout(time.Duration(app.config.tunnel.requestTimeoutSeconds) * time.Second)
+	}
+	if app.config.tunnel.maxBodyBytes > 0 {
+		tunnelHandler.SetMaxBodyBytes(int64(app.config.tunnel.maxBodyBytes))
+	}
 
 	// Public — capture incoming webhooks (no auth)
 	r.Post("/hooks/{slug}", captureHandler.Capture)
@@ -231,6 +239,9 @@ func (app *application) mount() http.Handler {
 
     // Tunnel WebSocket — outside timeout middleware, API key auth only
     r.Get("/api/v1/tunnels/connect", tunnelHandler.Connect)
+
+    // Tunnel proxy — public, all methods
+    r.HandleFunc("/t/{slug}/*", tunnelHandler.Proxy)
 
     // Billing checkout — session auth required
     r.Route("/billing", func(r chi.Router) {

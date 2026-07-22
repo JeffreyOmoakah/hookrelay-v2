@@ -45,6 +45,8 @@ func main() {
 		},
 		tunnel: tunnelConfig{
 			heartbeatIntervalSeconds: env.GetInt("TUNNEL_HEARTBEAT_INTERVAL_SECONDS", 30),
+			maxBodyBytes:             env.GetInt("TUNNEL_MAX_BODY_BYTES", 10485760),
+			requestTimeoutSeconds:    env.GetInt("TUNNEL_REQUEST_TIMEOUT_SECONDS", 30),
 		},
 	}
 
