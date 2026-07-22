@@ -43,6 +43,7 @@ type config struct {
 	frontendURL string
 	polar       polarConfig
 	flutterwave flutterwaveConfig
+	tunnel      tunnelConfig
 }
 
 type dbConfig struct {
@@ -68,6 +69,10 @@ type flutterwaveConfig struct {
 	productBuilder string
 	productTeam    string
 	productPro     string
+}
+
+type tunnelConfig struct {
+	heartbeatIntervalSeconds int
 }
 
 func (app *application) mount() http.Handler {
@@ -161,6 +166,9 @@ func (app *application) mount() http.Handler {
 	tunnelRegistry := tunnel.NewRegistry()
 	tunnelSvc := tunnel.NewService(queries, app.logger)
 	tunnelHandler := tunnel.NewHandler(tunnelSvc, tunnelRegistry, apiKeySvc, app.logger)
+	if app.config.tunnel.heartbeatIntervalSeconds > 0 {
+		tunnelHandler.SetHeartbeatInterval(time.Duration(app.config.tunnel.heartbeatIntervalSeconds) * time.Second)
+	}
 
 	// Public — capture incoming webhooks (no auth)
 	r.Post("/hooks/{slug}", captureHandler.Capture)

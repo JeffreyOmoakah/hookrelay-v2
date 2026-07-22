@@ -43,6 +43,9 @@ func main() {
 			productTeam:    env.GetString("FLW_PRODUCT_TEAM", ""),
 			productPro:     env.GetString("FLW_PRODUCT_PRO", ""),
 		},
+		tunnel: tunnelConfig{
+			heartbeatIntervalSeconds: env.GetInt("TUNNEL_HEARTBEAT_INTERVAL_SECONDS", 30),
+		},
 	}
 
 	logger := slog.New(slog.NewJSONHandler(os.Stdout, nil))
