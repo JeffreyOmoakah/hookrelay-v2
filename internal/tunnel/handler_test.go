@@ -212,6 +212,187 @@ func TestConnectHandler_ConflictWhenAlreadyConnected(t *testing.T) {
 	}
 }
 
+func (m *mockTunnelService) wasMarkDisconnCalled() bool {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	return m.markDisconnCalled
+}
+
+func TestDisconnect_ClientClose_UnregistersAndMarksDisconnected(t *testing.T) {
+	svc := &mockTunnelService{}
+	registry := NewRegistry()
+	userID := pgtype.UUID{Bytes: [16]byte{1, 2, 3, 4}, Valid: true}
+	apiKeySvc := &mockAPIKeyVerifier{
+		shouldFail: false,
+		user: repo.GetUserByIDRow{
+			ID:   userID,
+			Plan: "free",
+		},
+	}
+	logger := newTestLogger()
+
+	h := NewHandler(svc, registry, apiKeySvc, logger)
+	h.SetHeartbeatInterval(5 * time.Second)
+
+	server := httptest.NewServer(http.HandlerFunc(h.Connect))
+	defer server.Close()
+
+	wsURL := "ws" + strings.TrimPrefix(server.URL, "http")
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+
+	wsConn, _, err := websocket.Dial(ctx, wsURL, &websocket.DialOptions{
+		HTTPHeader: http.Header{
+			"Authorization": []string{"Bearer valid-key"},
+		},
+	})
+	if err != nil {
+		t.Fatalf("failed to dial websocket: %v", err)
+	}
+
+	time.Sleep(100 * time.Millisecond)
+
+	if _, ok := registry.Get("test-slug"); !ok {
+		t.Fatal("expected tunnel to be registered after connect")
+	}
+
+	wsConn.Close(websocket.StatusNormalClosure, "client closing")
+
+	deadline := time.Now().Add(2 * time.Second)
+	for time.Now().Before(deadline) {
+		if _, ok := registry.Get("test-slug"); !ok {
+			break
+		}
+		time.Sleep(50 * time.Millisecond)
+	}
+
+	if _, ok := registry.Get("test-slug"); ok {
+		t.Error("expected tunnel to be unregistered after client close")
+	}
+
+	if !svc.wasMarkDisconnCalled() {
+		t.Error("expected MarkDisconnected to be called after client close")
+	}
+}
+
+func TestDisconnect_HeartbeatSurvivesMultipleCycles(t *testing.T) {
+	svc := &mockTunnelService{}
+	registry := NewRegistry()
+	userID := pgtype.UUID{Bytes: [16]byte{1, 2, 3, 4}, Valid: true}
+	apiKeySvc := &mockAPIKeyVerifier{
+		shouldFail: false,
+		user: repo.GetUserByIDRow{
+			ID:   userID,
+			Plan: "free",
+		},
+	}
+	logger := newTestLogger()
+
+	h := NewHandler(svc, registry, apiKeySvc, logger)
+	h.SetHeartbeatInterval(100 * time.Millisecond)
+
+	server := httptest.NewServer(http.HandlerFunc(h.Connect))
+	defer server.Close()
+
+	wsURL := "ws" + strings.TrimPrefix(server.URL, "http")
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+
+	wsConn, _, err := websocket.Dial(ctx, wsURL, &websocket.DialOptions{
+		HTTPHeader: http.Header{
+			"Authorization": []string{"Bearer valid-key"},
+		},
+	})
+	if err != nil {
+		t.Fatalf("failed to dial websocket: %v", err)
+	}
+	defer wsConn.Close(websocket.StatusNormalClosure, "")
+
+	time.Sleep(500 * time.Millisecond)
+
+	if _, ok := registry.Get("test-slug"); !ok {
+		t.Error("expected tunnel to remain registered through multiple heartbeat cycles")
+	}
+}
+
+func TestReconnect_SameSlug_AfterDisconnect(t *testing.T) {
+	svc := &mockTunnelService{
+		tunnels: []Tunnel{
+			{
+				ID:     pgtype.UUID{Bytes: [16]byte{1, 2, 3}, Valid: true},
+				Slug:   "my-slug",
+				Custom: true,
+				Status: StatusInactive,
+			},
+		},
+	}
+	registry := NewRegistry()
+	userID := pgtype.UUID{Bytes: [16]byte{1, 2, 3, 4}, Valid: true}
+	apiKeySvc := &mockAPIKeyVerifier{
+		shouldFail: false,
+		user: repo.GetUserByIDRow{
+			ID:   userID,
+			Plan: "builder",
+		},
+	}
+	logger := newTestLogger()
+
+	h := NewHandler(svc, registry, apiKeySvc, logger)
+	h.SetHeartbeatInterval(5 * time.Second)
+
+	server := httptest.NewServer(http.HandlerFunc(h.Connect))
+	defer server.Close()
+
+	wsURL := "ws" + strings.TrimPrefix(server.URL, "http")
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+
+	wsConn1, _, err := websocket.Dial(ctx, wsURL, &websocket.DialOptions{
+		HTTPHeader: http.Header{
+			"Authorization": []string{"Bearer valid-key"},
+		},
+	})
+	if err != nil {
+		t.Fatalf("failed to dial websocket (1st): %v", err)
+	}
+
+	time.Sleep(100 * time.Millisecond)
+
+	if _, ok := registry.Get("my-slug"); !ok {
+		t.Fatal("expected tunnel to be registered after first connect")
+	}
+
+	wsConn1.Close(websocket.StatusNormalClosure, "closing first")
+
+	deadline := time.Now().Add(2 * time.Second)
+	for time.Now().Before(deadline) {
+		if _, ok := registry.Get("my-slug"); !ok {
+			break
+		}
+		time.Sleep(50 * time.Millisecond)
+	}
+
+	if _, ok := registry.Get("my-slug"); ok {
+		t.Fatal("expected tunnel to be unregistered after first disconnect")
+	}
+
+	wsConn2, _, err := websocket.Dial(ctx, wsURL, &websocket.DialOptions{
+		HTTPHeader: http.Header{
+			"Authorization": []string{"Bearer valid-key"},
+		},
+	})
+	if err != nil {
+		t.Fatalf("failed to dial websocket (2nd): %v", err)
+	}
+	defer wsConn2.Close(websocket.StatusNormalClosure, "")
+
+	time.Sleep(100 * time.Millisecond)
+
+	if _, ok := registry.Get("my-slug"); !ok {
+		t.Error("expected tunnel to be re-registered after reconnect with same slug")
+	}
+}
+
 func newTestLogger() *slog.Logger {
 	return slog.New(slog.NewTextHandler(io.Discard, nil))
 }

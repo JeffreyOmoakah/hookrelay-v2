@@ -6,6 +6,7 @@ import (
 	"log/slog"
 	"net/http"
 	"strings"
+	"time"
 
 	"github.com/JeffreyOmoakah/hookrelay-v2.git/internal/auth"
 	pkgjson "github.com/JeffreyOmoakah/hookrelay-v2.git/internal/pkg/json"
@@ -15,19 +16,25 @@ import (
 )
 
 type Handler struct {
-	svc         Service
-	registry    *Registry
-	apiKeySvc   APIKeyVerifier
-	logger      *slog.Logger
+	svc               Service
+	registry          *Registry
+	apiKeySvc         APIKeyVerifier
+	logger            *slog.Logger
+	heartbeatInterval time.Duration
 }
 
 func NewHandler(svc Service, registry *Registry, apiKeySvc APIKeyVerifier, logger *slog.Logger) *Handler {
 	return &Handler{
-		svc:       svc,
-		registry:  registry,
-		apiKeySvc: apiKeySvc,
-		logger:    logger,
+		svc:               svc,
+		registry:          registry,
+		apiKeySvc:         apiKeySvc,
+		logger:            logger,
+		heartbeatInterval: 30 * time.Second,
 	}
+}
+
+func (h *Handler) SetHeartbeatInterval(d time.Duration) {
+	h.heartbeatInterval = d
 }
 
 func (h *Handler) List(w http.ResponseWriter, r *http.Request) {
@@ -179,21 +186,46 @@ func (h *Handler) Connect(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *Handler) handleWSConnection(ctx context.Context, c *Conn, tunnelID pgtype.UUID) {
-	defer func() {
-		c.WS.Close(websocket.StatusNormalClosure, "")
-		h.registry.Unregister(c.Slug)
-		if err := h.svc.MarkDisconnected(context.Background(), tunnelID); err != nil {
-			h.logger.Error("failed to mark tunnel disconnected", "error", err)
+	done := make(chan struct{})
+
+	go func() {
+		defer close(done)
+		for {
+			_, _, err := c.WS.Read(ctx)
+			if err != nil {
+				return
+			}
 		}
-		h.logger.Info("tunnel disconnected", "slug", c.Slug)
 	}()
 
+	ticker := time.NewTicker(h.heartbeatInterval)
+	defer ticker.Stop()
+
 	for {
-		_, _, err := c.WS.Read(ctx)
-		if err != nil {
+		select {
+		case <-done:
+			h.cleanup(c, tunnelID)
 			return
+		case <-ticker.C:
+			pingCtx, cancel := context.WithTimeout(ctx, h.heartbeatInterval)
+			err := c.WS.Ping(pingCtx)
+			cancel()
+			if err != nil {
+				c.WS.Close(websocket.StatusPolicyViolation, "heartbeat timeout")
+				h.cleanup(c, tunnelID)
+				return
+			}
 		}
 	}
+}
+
+func (h *Handler) cleanup(c *Conn, tunnelID pgtype.UUID) {
+	c.WS.Close(websocket.StatusNormalClosure, "")
+	h.registry.Unregister(c.Slug)
+	if err := h.svc.MarkDisconnected(context.Background(), tunnelID); err != nil {
+		h.logger.Error("failed to mark tunnel disconnected", "error", err)
+	}
+	h.logger.Info("tunnel disconnected", "slug", c.Slug)
 }
 
 func extractBearerToken(r *http.Request) string {
