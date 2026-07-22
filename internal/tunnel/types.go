@@ -41,8 +41,11 @@ type ReserveSlugRequest struct {
 type Conn struct {
 	Slug    string
 	WS      *websocket.Conn
+	Timeout time.Duration
 	mu      sync.Mutex
 	pending map[string]chan FrameResponse
+	writeMu sync.Mutex
+	closed  chan struct{}
 }
 
 type FrameRequest struct {
