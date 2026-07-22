@@ -1,4 +1,4 @@
-.PHONY: dev build migrate-up migrate-down sqlc-gen templ-gen docker-up docker-down
+.PHONY: dev build migrate-up migrate-down sqlc-gen docker-up docker-down web-dev web-build
 
 dev:
 	air -c .air.toml
@@ -14,17 +14,14 @@ docker-down:
 
 migrate-up:
 	GOOSE_DRIVER=postgres GOOSE_DBSTRING=$(DATABASE_URL) \
-	goose -dir internal/db/migrations up
+	goose -dir internal/adapters/postgresql/migrations up
 
 migrate-down:
 	GOOSE_DRIVER=postgres GOOSE_DBSTRING=$(DATABASE_URL) \
-	goose -dir internal/db/migrations down
+	goose -dir internal/adapters/postgresql/migrations down
 
 sqlc-gen:
 	sqlc generate
-
-templ-gen:
-	templ generate ./templates/...
 
 web-dev:
 	cd web && npm run dev
