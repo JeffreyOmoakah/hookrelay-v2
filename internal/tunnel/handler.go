@@ -2,6 +2,7 @@ package tunnel
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"io"
 	"log/slog"
@@ -190,6 +191,12 @@ func (h *Handler) Connect(w http.ResponseWriter, r *http.Request) {
 	}
 
 	h.logger.Info("tunnel connected", "slug", t.Slug, "user_id", user.ID)
+
+	welcomeMsg := map[string]string{"slug": t.Slug}
+	welcomeData, _ := json.Marshal(welcomeMsg)
+	if err := wsConn.Write(context.Background(), websocket.MessageText, welcomeData); err != nil {
+		h.logger.Error("failed to send welcome message", "error", err)
+	}
 
 	go h.handleWSConnection(context.Background(), c, t.ID)
 }
