@@ -3,6 +3,7 @@ package tunnel
 import (
 	"context"
 	"errors"
+	"io"
 	"log/slog"
 	"net/http"
 	"strings"
@@ -12,6 +13,7 @@ import (
 	pkgjson "github.com/JeffreyOmoakah/hookrelay-v2.git/internal/pkg/json"
 	"github.com/coder/websocket"
 	"github.com/go-chi/chi/v5"
+	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5/pgtype"
 )
 
@@ -22,6 +24,7 @@ type Handler struct {
 	logger            *slog.Logger
 	heartbeatInterval time.Duration
 	requestTimeout    time.Duration
+	maxBodyBytes      int64
 }
 
 func NewHandler(svc Service, registry *Registry, apiKeySvc APIKeyVerifier, logger *slog.Logger) *Handler {
@@ -32,11 +35,20 @@ func NewHandler(svc Service, registry *Registry, apiKeySvc APIKeyVerifier, logge
 		logger:            logger,
 		heartbeatInterval: 30 * time.Second,
 		requestTimeout:    30 * time.Second,
+		maxBodyBytes:      10 * 1024 * 1024,
 	}
 }
 
 func (h *Handler) SetHeartbeatInterval(d time.Duration) {
 	h.heartbeatInterval = d
+}
+
+func (h *Handler) SetRequestTimeout(d time.Duration) {
+	h.requestTimeout = d
+}
+
+func (h *Handler) SetMaxBodyBytes(n int64) {
+	h.maxBodyBytes = n
 }
 
 func (h *Handler) List(w http.ResponseWriter, r *http.Request) {
@@ -230,6 +242,121 @@ func (h *Handler) cleanup(c *Conn, tunnelID pgtype.UUID) {
 		h.logger.Error("failed to mark tunnel disconnected", "error", err)
 	}
 	h.logger.Info("tunnel disconnected", "slug", c.Slug)
+}
+
+var hopByHopHeaders = []string{
+	"Connection",
+	"Keep-Alive",
+	"Proxy-Authenticate",
+	"Proxy-Authorization",
+	"TE",
+	"Trailers",
+	"Transfer-Encoding",
+	"Upgrade",
+}
+
+func isHopByHopHeader(h string) bool {
+	switch strings.ToLower(h) {
+	case "connection", "keep-alive", "proxy-authenticate", "proxy-authorization", "te", "trailers", "transfer-encoding", "upgrade":
+		return true
+	}
+	return false
+}
+
+func filterHopByHopHeaders(h http.Header) map[string][]string {
+	filtered := make(map[string][]string, len(h))
+	for k, vs := range h {
+		if isHopByHopHeader(k) {
+			continue
+		}
+		filtered[k] = vs
+	}
+	return filtered
+}
+
+func (h *Handler) Proxy(w http.ResponseWriter, r *http.Request) {
+	slug := chi.URLParam(r, "slug")
+	if slug == "" {
+		http.Error(w, "not found", http.StatusNotFound)
+		return
+	}
+
+	conn, ok := h.registry.Get(slug)
+	if !ok {
+		http.Error(w, "no active tunnel connection", http.StatusNotFound)
+		return
+	}
+
+	var body []byte
+	if r.Body != nil {
+		limitedReader := io.LimitReader(r.Body, h.maxBodyBytes+1)
+		var err error
+		body, err = io.ReadAll(limitedReader)
+		if err != nil {
+			h.logger.Error("failed to read request body", "error", err, "slug", slug)
+			http.Error(w, "failed to read request body", http.StatusInternalServerError)
+			return
+		}
+		if int64(len(body)) > h.maxBodyBytes {
+			http.Error(w, "request body too large", http.StatusRequestEntityTooLarge)
+			return
+		}
+	}
+
+	wildcard := chi.URLParam(r, "*")
+	path := "/" + wildcard
+	if r.URL.RawQuery != "" {
+		path += "?" + r.URL.RawQuery
+	}
+
+	headers := filterHopByHopHeaders(r.Header)
+
+	frameReq := &FrameRequest{
+		ID:      uuid.NewString(),
+		Method:  r.Method,
+		Path:    path,
+		Headers: headers,
+		Body:    body,
+	}
+
+	resp, err := conn.Dispatch(r.Context(), frameReq)
+	if err != nil {
+		if errors.Is(err, ErrRequestTimeout) {
+			http.Error(w, "Gateway Timeout", http.StatusGatewayTimeout)
+			return
+		}
+		if errors.Is(err, ErrConnClosed) {
+			http.Error(w, "Bad Gateway", http.StatusBadGateway)
+			return
+		}
+		h.logger.Error("tunnel dispatch failed", "error", err, "slug", slug)
+		http.Error(w, "Bad Gateway", http.StatusBadGateway)
+		return
+	}
+
+	if resp.Error != "" && resp.StatusCode == 0 {
+		http.Error(w, resp.Error, http.StatusBadGateway)
+		return
+	}
+
+	for k, vs := range resp.Headers {
+		if isHopByHopHeader(k) {
+			continue
+		}
+		for _, v := range vs {
+			w.Header().Add(k, v)
+		}
+	}
+
+	statusCode := resp.StatusCode
+	if statusCode == 0 {
+		statusCode = http.StatusOK
+	}
+	w.WriteHeader(statusCode)
+
+	if len(resp.Body) > 0 {
+		w.Write(resp.Body)
+	}
 }
 
 func extractBearerToken(r *http.Request) string {
