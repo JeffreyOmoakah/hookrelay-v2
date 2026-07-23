@@ -18,6 +18,7 @@ import (
 	"github.com/JeffreyOmoakah/hookrelay-v2.git/internal/replay"
 	"github.com/JeffreyOmoakah/hookrelay-v2.git/internal/scenario"
 	"github.com/JeffreyOmoakah/hookrelay-v2.git/internal/sse"
+	"github.com/JeffreyOmoakah/hookrelay-v2.git/internal/tunnel"
 	"github.com/go-chi/chi/middleware"
 	"github.com/go-chi/chi/v5"
 	"github.com/go-chi/cors"
@@ -27,12 +28,13 @@ import (
 )
 
 type application struct {
-	config      config
-	db          *pgxpool.Pool
-	redis       *redis.Client
-	asynqClient *asynq.Client
-	asynqRedis  asynq.RedisClientOpt
-	logger      *slog.Logger
+	config         config
+	db             *pgxpool.Pool
+	redis          *redis.Client
+	asynqClient    *asynq.Client
+	asynqRedis     asynq.RedisClientOpt
+	logger         *slog.Logger
+	tunnelRegistry *tunnel.Registry
 }
 
 type config struct {
@@ -42,6 +44,7 @@ type config struct {
 	frontendURL string
 	polar       polarConfig
 	flutterwave flutterwaveConfig
+	tunnel      tunnelConfig
 }
 
 type dbConfig struct {
@@ -67,6 +70,12 @@ type flutterwaveConfig struct {
 	productBuilder string
 	productTeam    string
 	productPro     string
+}
+
+type tunnelConfig struct {
+	heartbeatIntervalSeconds int
+	maxBodyBytes             int
+	requestTimeoutSeconds    int
 }
 
 func (app *application) mount() http.Handler {
@@ -153,11 +162,24 @@ func (app *application) mount() http.Handler {
         FlwProductTeam:      app.config.flutterwave.productTeam,
         FlwProductPro:       app.config.flutterwave.productPro,
     }
-    billingSvc := billing.NewService(queries, billingCfg, app.logger)
-    billingHandler := billing.NewHandler(billingSvc, app.logger)
+	billingSvc := billing.NewService(queries, billingCfg, app.logger)
+	billingHandler := billing.NewHandler(billingSvc, app.logger)
 
-    // Public — capture incoming webhooks (no auth)
-    r.Post("/hooks/{slug}", captureHandler.Capture)
+	// Tunnel
+	tunnelSvc := tunnel.NewService(queries, app.logger)
+	tunnelHandler := tunnel.NewHandler(tunnelSvc, app.tunnelRegistry, apiKeySvc, app.logger)
+	if app.config.tunnel.heartbeatIntervalSeconds > 0 {
+		tunnelHandler.SetHeartbeatInterval(time.Duration(app.config.tunnel.heartbeatIntervalSeconds) * time.Second)
+	}
+	if app.config.tunnel.requestTimeoutSeconds > 0 {
+		tunnelHandler.SetRequestTimeout(time.Duration(app.config.tunnel.requestTimeoutSeconds) * time.Second)
+	}
+	if app.config.tunnel.maxBodyBytes > 0 {
+		tunnelHandler.SetMaxBodyBytes(int64(app.config.tunnel.maxBodyBytes))
+	}
+
+	// Public — capture incoming webhooks (no auth)
+	r.Post("/hooks/{slug}", captureHandler.Capture)
 
     // Billing webhooks — no auth, signature verified in handler
     r.Post("/billing/polar-webhook", billingHandler.PolarWebhook)
@@ -199,15 +221,27 @@ func (app *application) mount() http.Handler {
             r.With(apiKeyMW.EitherAuth).Post("/{id}/run", scenarioHandler.Run)
         })
     
-        r.Route("/keys", func(r chi.Router) {
-            r.Get("/", apiKeyHandler.List)
-            r.Post("/", apiKeyHandler.Create)
-            r.Delete("/{id}", apiKeyHandler.Revoke)
-        })
-    })
+	r.Route("/keys", func(r chi.Router) {
+		r.Get("/", apiKeyHandler.List)
+		r.Post("/", apiKeyHandler.Create)
+		r.Delete("/{id}", apiKeyHandler.Revoke)
+	})
+
+	r.Route("/tunnels", func(r chi.Router) {
+		r.Get("/", tunnelHandler.List)
+		r.Post("/reserve", tunnelHandler.Reserve)
+		r.Delete("/{id}", tunnelHandler.Delete)
+	})
+})
 
     // SSE stream — outside timeout middleware, auth only
     r.With(authMW.RequireAuth).Get("/api/v1/endpoints/{id}/stream", sseHandler.Stream)
+
+    // Tunnel WebSocket — outside timeout middleware, API key auth only
+    r.Get("/api/v1/tunnels/connect", tunnelHandler.Connect)
+
+    // Tunnel proxy — public, all methods
+    r.HandleFunc("/t/{slug}/*", tunnelHandler.Proxy)
 
     // Billing checkout — session auth required
     r.Route("/billing", func(r chi.Router) {
@@ -238,12 +272,18 @@ func (app *application) healthCheck(w http.ResponseWriter, r *http.Request) {
         httpStatus = http.StatusServiceUnavailable
     }
 
+    activeTunnels := 0
+    if app.tunnelRegistry != nil {
+        activeTunnels = app.tunnelRegistry.Count()
+    }
+
     w.Header().Set("Content-Type", "application/json")
     w.WriteHeader(httpStatus)
-    json.NewEncoder(w).Encode(map[string]string{
-        "status": status,
-        "db":     dbStatus,
-        "redis":  redisStatus,
+    json.NewEncoder(w).Encode(map[string]any{
+        "status":         status,
+        "db":             dbStatus,
+        "redis":          redisStatus,
+        "active_tunnels": activeTunnels,
     })
 }
 

@@ -6,6 +6,7 @@ import (
 	"os"
 
 	"github.com/JeffreyOmoakah/hookrelay-v2.git/internal/pkg/env"
+	"github.com/JeffreyOmoakah/hookrelay-v2.git/internal/tunnel"
 	"github.com/hibiken/asynq"
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
@@ -42,6 +43,11 @@ func main() {
 			productBuilder: env.GetString("FLW_PRODUCT_BUILDER", ""),
 			productTeam:    env.GetString("FLW_PRODUCT_TEAM", ""),
 			productPro:     env.GetString("FLW_PRODUCT_PRO", ""),
+		},
+		tunnel: tunnelConfig{
+			heartbeatIntervalSeconds: env.GetInt("TUNNEL_HEARTBEAT_INTERVAL_SECONDS", 30),
+			maxBodyBytes:             env.GetInt("TUNNEL_MAX_BODY_BYTES", 10485760),
+			requestTimeoutSeconds:    env.GetInt("TUNNEL_REQUEST_TIMEOUT_SECONDS", 30),
 		},
 	}
 
@@ -84,13 +90,16 @@ func main() {
 	asynqClient := asynq.NewClient(asynqRedisOpt)
 	defer asynqClient.Close()
 
+	tunnelRegistry := tunnel.NewRegistry()
+
 	api := application{
-		config:      cfg,
-		db:          pool,
-		redis:       rdb,
-		asynqClient: asynqClient,
-		asynqRedis:  asynqRedisOpt,
-		logger:      logger,
+		config:         cfg,
+		db:             pool,
+		redis:          rdb,
+		asynqClient:    asynqClient,
+		asynqRedis:     asynqRedisOpt,
+		logger:         logger,
+		tunnelRegistry: tunnelRegistry,
 	}
 	
 	logger.Info("server starting", "addr", cfg.addr)

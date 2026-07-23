@@ -15,6 +15,8 @@ import type {
   APIKeyListItem,
   CreateKeyResponse,
   CreateKeyRequest,
+  TunnelResponse,
+  ReserveSlugRequest,
 } from "@/types/api"
 
 const BASE = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8080"
@@ -143,4 +145,16 @@ export const apiKeys = {
 export const billing = {
   checkout: (plan: string, provider: "polar" | "flutterwave" = "polar") =>
     request<{ url: string }>(`/billing/checkout?plan=${plan}&provider=${provider}`),
+}
+
+// Tunnels
+export const tunnels = {
+  list: () => request<TunnelResponse[]>("/api/v1/tunnels"),
+  reserve: (body: ReserveSlugRequest) =>
+    request<TunnelResponse>("/api/v1/tunnels/reserve", {
+      method: "POST",
+      body: JSON.stringify(body),
+    }),
+  revoke: (id: string) =>
+    request<void>(`/api/v1/tunnels/${id}`, { method: "DELETE" }),
 }

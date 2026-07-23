@@ -7,6 +7,7 @@ import {
   Check,
   ArrowRight,
   Github,
+  Network,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { TypewriterTerminal } from "@/components/typewriter-terminal"
@@ -132,7 +133,7 @@ export default function LandingPage() {
             </div>
           </ScrollReveal>
 
-          <div className="mt-16 grid grid-cols-1 gap-5 md:grid-cols-3">
+          <div className="mt-16 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-4">
             <ScrollReveal delay={0}>
               <FeatureCard
                 number="01"
@@ -161,6 +162,16 @@ export default function LandingPage() {
                 description="Save edge cases as named tests. Run entire suites from CI in one call."
                 code="$ curl hookrelay.dev/api/v1/scenarios/{id}/run"
                 accent="violet"
+              />
+            </ScrollReveal>
+            <ScrollReveal delay={360}>
+              <FeatureCard
+                number="04"
+                icon={<Network className="h-5 w-5" />}
+                title="Tunnel"
+                description="Expose local services to the internet. Get an instant public URL for any port."
+                code="$ hookrelay tunnel 3000"
+                accent="orange"
               />
             </ScrollReveal>
           </div>
@@ -377,7 +388,7 @@ function FeatureCard({
   title: string
   description: string
   code: string
-  accent: "green" | "cyan" | "violet"
+  accent: "green" | "cyan" | "violet" | "orange"
 }) {
   const accentStyles = {
     green: {
@@ -391,6 +402,10 @@ function FeatureCard({
     violet: {
       icon: "bg-violet-500/10 text-violet-400",
       hover: "hover:border-violet-500/20",
+    },
+    orange: {
+      icon: "bg-orange-500/10 text-orange-400",
+      hover: "hover:border-orange-500/20",
     },
   }
 
