@@ -110,3 +110,21 @@ export interface RunScenarioRequest {
 export interface CreateKeyRequest {
   name: string
 }
+
+// Tunnel types
+export interface TunnelResponse {
+  id: string
+  user_id: string
+  slug: string
+  custom: boolean
+  status: "active" | "inactive"
+  local_port_hint: number | null
+  last_connected_at: string | null
+  last_disconnected_at: string | null
+  created_at: string
+  updated_at: string
+}
+
+export interface ReserveSlugRequest {
+  slug?: string
+}

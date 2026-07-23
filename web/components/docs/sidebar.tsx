@@ -10,6 +10,7 @@ import {
   Code2,
   CreditCard,
   ChevronRight,
+  Network,
 } from "lucide-react"
 
 interface DocsSidebarProps {
@@ -36,6 +37,15 @@ const SECTIONS = [
       { title: "Events", href: "/docs/core-concepts/events" },
       { title: "Replays", href: "/docs/core-concepts/replays" },
       { title: "Scenarios", href: "/docs/core-concepts/scenarios" },
+    ],
+  },
+  {
+    title: "Tunnels",
+    icon: Network,
+    items: [
+      { title: "Overview", href: "/docs/tunnels" },
+      { title: "Quick Start", href: "/docs/tunnels/quickstart" },
+      { title: "API Reference", href: "/docs/tunnels/api" },
     ],
   },
   {
