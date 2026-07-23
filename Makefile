@@ -11,7 +11,7 @@ AGENT_COMMIT  ?= $(shell git rev-parse --short HEAD 2>/dev/null || echo none)
 AGENT_LDFLAGS  = -s -w -X main.version=$(AGENT_VERSION) -X main.commit=$(AGENT_COMMIT)
 
 build-agent:
-	go build -ldflags="$(AGENT_LDFLAGS)" -o bin/agent/hookrelay-agent ./cmd/agent
+	go build -ldflags="$(AGENT_LDFLAGS)" -o bin/agent/hookrelay ./cmd/agent
 
 AGENT_PLATFORMS = darwin/amd64 darwin/arm64 linux/amd64 linux/arm64 windows/amd64 windows/arm64
 
@@ -21,7 +21,7 @@ release-agent:
 	@for platform in $(AGENT_PLATFORMS); do \
 		os=$$(echo $$platform | cut -d/ -f1); \
 		arch=$$(echo $$platform | cut -d/ -f2); \
-		output="bin/agent/release/hookrelay-agent-$$os-$$arch"; \
+		output="bin/agent/release/hookrelay-$$os-$$arch"; \
 		if [ "$$os" = "windows" ]; then output="$$output.exe"; fi; \
 		echo "building $$os/$$arch -> $$output"; \
 		GOOS=$$os GOARCH=$$arch CGO_ENABLED=0 go build -ldflags="$(AGENT_LDFLAGS)" -o $$output ./cmd/agent; \
