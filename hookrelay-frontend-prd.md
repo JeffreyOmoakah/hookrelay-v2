@@ -41,6 +41,8 @@ web/
 │   │   ├── events/
 │   │   │   └── [id]/
 │   │   │       └── page.tsx   ← event detail + replay
+│   │   ├── tunnels/
+│   │   │   └── page.tsx       ← tunnel management
 │   │   ├── settings/
 │   │   │   ├── keys/
 │   │   │   │   └── page.tsx   ← API key management
@@ -62,7 +64,11 @@ web/
 │   ├── replay-panel.tsx
 │   ├── scenario-list.tsx
 │   ├── status-badge.tsx
-│   └── copy-button.tsx
+│   ├── copy-button.tsx
+│   ├── tunnel-status-badge.tsx ← tunnel active/inactive indicator
+│   ├── tunnel-card.tsx         ← tunnel list card
+│   ├── cli-instructions.tsx    ← CLI setup panel
+│   └── reserve-slug-modal.tsx  ← custom slug reservation modal
 ├── lib/
 │   ├── api.ts                 ← typed fetch wrapper for all Go API calls
 │   ├── sse.ts                 ← EventSource hook
@@ -192,6 +198,19 @@ export const apiKeys = {
 export const billing = {
   checkout: (plan: string) =>
     request<{ url: string }>(`/billing/checkout?plan=${plan}`),
+}
+
+// Tunnels
+export const tunnels = {
+  list: () =>
+    request<TunnelResponse[]>("/api/v1/tunnels"),
+  reserve: (body: ReserveSlugRequest) =>
+    request<TunnelResponse>("/api/v1/tunnels/reserve", {
+      method: "POST",
+      body: JSON.stringify(body),
+    }),
+  revoke: (id: string) =>
+    request<void>(`/api/v1/tunnels/${id}`, { method: "DELETE" }),
 }
 ```
 
@@ -352,6 +371,23 @@ export interface CreateKeyResponse extends APIKeyListItem {
   key: string  // raw key — shown once, never returned again
 }
 
+export interface TunnelResponse {
+  id: string
+  user_id: string
+  slug: string
+  custom: boolean
+  status: "active" | "inactive"
+  local_port_hint: number | null
+  last_connected_at: string | null
+  last_disconnected_at: string | null
+  created_at: string
+  updated_at: string
+}
+
+export interface ReserveSlugRequest {
+  slug?: string
+}
+
 // Request types
 export interface RegisterRequest { name: string; email: string; password: string }
 export interface LoginRequest    { email: string; password: string }
@@ -393,12 +429,13 @@ Inspired by OutBey. Dark, terminal-forward, feature strips.
   Monospace font, dark terminal bg, subtle green cursor blink, typewriter animation on load
 - Background: near-black with faint grid pattern overlay (`background-image: radial-gradient`)
 
-**Section 2 — Three feature cards (horizontal)**
+**Section 2 — Four feature cards (horizontal grid)**
 - `Capture` — any webhook, any source, instant URL
 - `Replay` — original or mutated payload, to any target
 - `Scenarios` — save edge cases, run suites from CI
+- `Tunnel` — expose local services to the internet, instant public URL
 
-Each card: icon top-left, title, one-line description, small code snippet showing the CLI curl command. Dark card, `#1f1f1f` border.
+Each card: icon top-left, title, one-line description, small code snippet showing the CLI curl command. Dark card, `#1f1f1f` border. Tunnel card uses orange accent to differentiate from existing green/cyan/violet.
 
 **Section 3 — CI integration strip**
 Full-width dark section. Left: copy explaining the bulk run API. Right: code block:
@@ -556,6 +593,55 @@ Dark code block, copy button.
 
 ---
 
+### 6.8 Tunnels — `app/(app)/tunnels/page.tsx`
+
+Tunnel management page. Shows all tunnels (ephemeral and reserved) with connection status.
+
+**Header:** `"Tunnels"` + icon + subtitle `"Expose local services to the internet"`
+
+**Stats row (3 cards):**
+- Active tunnels count (amber accent)
+- Reserved slugs count
+- Total tunnels count
+
+**Upgrade prompt (free plan only):**
+- Amber-bordered banner: `"Free plan: Ephemeral slugs only. Upgrade to reserve custom slugs."`
+- Link to `/settings/billing`
+
+**Reserve Custom Slug button (paid plan only):**
+- Opens modal with slug input field
+- Validates slug format (lowercase letters, numbers, hyphens only)
+- Shows error if slug already taken or plan doesn't allow custom slugs
+- Calls `tunnels.reserve()` on submit
+
+**Tunnel list (grid layout, 2-col on desktop):**
+Each tunnel card shows:
+- Slug (monospace, bold)
+- Custom badge (amber) if `custom: true`
+- Status badge (amber pulsing dot for active, grey for inactive)
+- Local port hint (e.g., `:3000`)
+- Public tunnel URL: `tunnel.hookrelay.dev/t/{slug}` — monospace with copy button + external link icon
+- Last connected timestamp (relative: "2m ago", "3h ago", etc.)
+- Created timestamp
+- Three-dot menu (reserved slugs only) → Revoke option with confirmation
+
+**Empty state:**
+- Centered icon (Network from lucide-react)
+- Headline: `"No tunnels yet"`
+- Subtitle: `"Use the CLI to create your first tunnel and expose a local service to the internet."`
+- CLI instructions panel (see below)
+
+**CLI instructions panel (sidebar on desktop, below list on mobile):**
+Terminal-style panel with copy-able commands:
+1. `"Install the CLI"` — `curl -fsSL https://hookrelay.dev/install.sh | sh`
+2. `"Authenticate"` — `hookrelay login`
+3. `"Start a tunnel"` — `hookrelay tunnel 3000`
+4. `"Use a custom slug (paid plan)"` — `hookrelay tunnel 3000 --slug my-app`
+
+Each command has a copy button. Footer note: `"Tip: Free plans get ephemeral slugs. Upgrade to reserve custom slugs that persist across disconnects."`
+
+---
+
 ## 7. App Shell Layout — `app/(app)/layout.tsx`
 
 Sidebar navigation. Collapsible on mobile.
@@ -569,6 +655,7 @@ Sidebar navigation. Collapsible on mobile.
 Navigation:
   Overview / Dashboard
   Endpoints
+  Tunnels
   ────────────
   Settings
     API Keys
@@ -633,6 +720,43 @@ const colors = {
 }
 ```
 
+### `TunnelStatusBadge`
+Shows tunnel connection status with pulsing animation for active tunnels.
+```typescript
+// status: "active" | "inactive"
+const colors = {
+  active:   "bg-amber-500/10 text-amber-400 border-amber-500/20",
+  inactive: "bg-zinc-500/10  text-zinc-400  border-zinc-500/20",
+}
+```
+Active status has a pulsing amber dot animation (using Tailwind's `animate-ping`).
+
+### `TunnelCard`
+Card component for tunnel list. Shows:
+- Slug (monospace)
+- Custom badge (amber) if reserved
+- Status badge
+- Local port hint
+- Public tunnel URL with copy button
+- Timestamps (last connected, created)
+- Actions menu (revoke for custom slugs)
+
+### `CLIInstructions`
+Terminal-style panel with copy-able CLI commands for tunnel setup. Shows:
+1. Install CLI command
+2. Authenticate command
+3. Start tunnel command
+4. Custom slug command (paid plan)
+
+Each command has a copy button. Styled like the terminal windows elsewhere in the app.
+
+### `ReserveSlugModal`
+Modal for reserving custom slugs. Includes:
+- Slug input field with validation (lowercase letters, numbers, hyphens only)
+- Preview of full URL: `tunnel.hookrelay.dev/t/{slug}`
+- Error handling for duplicate slugs or plan restrictions
+- Info note about slug persistence
+
 ---
 
 ## 9. Environment Variables
@@ -694,7 +818,8 @@ Build in this sequence — each step is independently testable:
 7. Scenarios section
 8. API key management page
 9. Billing page
-10. Landing page — last, when the product is real
+10. Tunnels page — tunnel management + CLI instructions
+11. Landing page — last, when the product is real
 
 ---
 
