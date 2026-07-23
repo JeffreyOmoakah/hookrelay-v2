@@ -5,7 +5,6 @@ import { Trash2, ExternalLink, MoreVertical } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { CopyButton } from "@/components/copy-button"
 import { TunnelStatusBadge } from "@/components/tunnel-status-badge"
-import { cn } from "@/lib/utils"
 import type { TunnelResponse } from "@/types/api"
 
 interface TunnelCardProps {

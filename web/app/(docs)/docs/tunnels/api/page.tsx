@@ -107,7 +107,7 @@ export default function TunnelsAPIPage() {
                   <tr>
                     <td className="px-4 py-2 font-mono text-xs text-foreground">status</td>
                     <td className="px-4 py-2 text-xs text-muted-foreground">string</td>
-                    <td className="px-4 py-2 text-xs text-muted-foreground">"active" or "inactive"</td>
+                    <td className="px-4 py-2 text-xs text-muted-foreground">&quot;active&quot; or &quot;inactive&quot;</td>
                   </tr>
                   <tr>
                     <td className="px-4 py-2 font-mono text-xs text-foreground">local_port_hint</td>
@@ -273,7 +273,7 @@ export default function TunnelsAPIPage() {
             </div>
             <div className="p-4 font-mono text-sm">
               <span className="text-primary">ANY</span>{" "}
-              <span className="text-foreground">https://tunnel.hookrelay.dev/t/{"{slug}"}/*</span>
+              <span className="text-foreground">https://tunnel.hookrelay.dev/t/&#123;slug&#125;/*</span>
             </div>
           </div>
           <p className="mt-3 text-xs text-muted-foreground">
