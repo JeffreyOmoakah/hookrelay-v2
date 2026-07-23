@@ -53,7 +53,7 @@ TEMP_DIR=$(mktemp -d)
 TEMP_FILE="$TEMP_DIR/$BINARY_NAME"
 
 echo "Downloading $DOWNLOAD_URL..."
-if ! curl -fsSL -o "$TEMP_FILE" "$DOWNLOAD_URL"; then
+if ! curl -fsSL -A "hookrelay-installer" -o "$TEMP_FILE" "$DOWNLOAD_URL"; then
   echo "Error: download failed. Does release $VERSION exist?"
   echo "Check: https://github.com/$REPO/releases"
   rm -rf "$TEMP_DIR"
