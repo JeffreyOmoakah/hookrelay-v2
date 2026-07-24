@@ -143,7 +143,7 @@ export default function TunnelsQuickstartPage() {
               </div>
               <div className="text-muted-foreground">
                 Forwarding{" "}
-                <span className="text-foreground">https://tunnel.hookrelay.dev/t/abc123xyz</span>{" "}
+                <span className="text-foreground">https://hookrelay-v2.onrender.com/t/abc123xyz</span>{" "}
                 → localhost:3000
               </div>
             </div>
@@ -178,7 +178,7 @@ export default function TunnelsQuickstartPage() {
             <div className="p-5 font-mono text-sm">
               <div className="text-muted-foreground">
                 <span className="text-primary">$</span>{" "}
-                <span className="text-foreground">curl https://tunnel.hookrelay.dev/t/abc123xyz</span>
+                <span className="text-foreground">curl https://hookrelay-v2.onrender.com/t/abc123xyz</span>
               </div>
             </div>
           </div>
@@ -214,7 +214,7 @@ export default function TunnelsQuickstartPage() {
               </div>
               <div className="text-muted-foreground">
                 Forwarding{" "}
-                <span className="text-foreground">https://tunnel.hookrelay.dev/t/my-app</span>{" "}
+                <span className="text-foreground">https://hookrelay-v2.onrender.com/t/my-app</span>{" "}
                 → localhost:3000
               </div>
             </div>

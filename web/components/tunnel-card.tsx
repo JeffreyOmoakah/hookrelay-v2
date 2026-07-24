@@ -14,7 +14,7 @@ interface TunnelCardProps {
 
 export function TunnelCard({ tunnel, onRevoke }: TunnelCardProps) {
   const [menuOpen, setMenuOpen] = useState(false)
-  const tunnelUrl = `https://tunnel.hookrelay.dev/t/${tunnel.slug}`
+  const tunnelUrl = `https://hookrelay-v2.onrender.com/t/${tunnel.slug}`
 
   const formatTime = (dateStr: string | null) => {
     if (!dateStr) return "Never"

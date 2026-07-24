@@ -48,7 +48,7 @@ export default function TunnelsOverviewPage() {
                 </span>
                 <div>
                   <strong className="text-foreground">Get a public URL</strong> like{" "}
-                  <code className="rounded bg-secondary px-1.5 py-0.5 text-xs font-mono">tunnel.hookrelay.dev/t/abc123</code>
+                  <code className="rounded bg-secondary px-1.5 py-0.5 text-xs font-mono">hookrelay-v2.onrender.com/t/abc123</code>
                 </div>
               </div>
               <div className="flex items-start gap-3">
