@@ -48,7 +48,7 @@ if [ "$OS" = "windows" ]; then
   EXT=".exe"
 fi
 
-DOWNLOAD_URL="https://github.com/$REPO/releases/download/$VERSION/${BINARY_NAME}-${OS}-${ARCH}${EXT}"
+DOWNLOAD_URL="https://hookrelay-v2-blush.vercel.app/api/download/$VERSION/${BINARY_NAME}-${OS}-${ARCH}${EXT}"
 TEMP_DIR=$(mktemp -d)
 TEMP_FILE="$TEMP_DIR/$BINARY_NAME"
 
