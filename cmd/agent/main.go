@@ -18,8 +18,8 @@ import (
 )
 
 const (
-	defaultServerURL  = "wss://tunnel.hookrelay.dev"
-	defaultPublicHost = "tunnel.hookrelay.dev"
+	defaultServerURL  = "wss://hookrelay-v2.onrender.com"
+	defaultPublicHost = "hookrelay-v2.onrender.com"
 )
 
 func main() {
