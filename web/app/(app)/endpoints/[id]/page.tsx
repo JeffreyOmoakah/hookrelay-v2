@@ -2,9 +2,11 @@
 
 import { useState, useEffect, useCallback } from "react"
 import { useParams } from "next/navigation"
+import Link from "next/link"
 import { endpoints as endpointsApi, replays as replaysApi } from "@/lib/api"
 import { useSSE } from "@/lib/sse"
 import { useEvents } from "@/hooks/use-events"
+import { isValidUrl } from "@/lib/validate-url"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -16,7 +18,7 @@ import { PayloadEditor } from "@/components/payload-editor"
 import { ReplayPanel } from "@/components/replay-panel"
 import { MethodBadge } from "@/components/method-badge"
 import { ScenarioList, SaveScenarioDialog } from "@/components/scenario-list"
-import { Inbox, Send, FlaskConical, ArrowRight, ArrowLeft, Radio } from "lucide-react"
+import { Inbox, Send, FlaskConical, ArrowRight, ArrowLeft, Radio, AlertTriangle } from "lucide-react"
 import type { EndpointResponse, EventResponse, ReplayResponse } from "@/types/api"
 
 const TARGET_URL_KEY = "hookrelay:target_url"
@@ -26,10 +28,12 @@ export default function EndpointViewPage() {
   const endpointId = params.id
 
   const [endpoint, setEndpoint] = useState<EndpointResponse | null>(null)
+  const [endpointError, setEndpointError] = useState(false)
   const { events, loading, hasMore, loadMore, connected } = useEvents(endpointId)
   const [selectedEvent, setSelectedEvent] = useState<EventResponse | null>(null)
   const [editorValue, setEditorValue] = useState("")
   const [targetUrl, setTargetUrl] = useState("")
+  const [urlError, setUrlError] = useState("")
   const [replaying, setReplaying] = useState(false)
   const [replayResult, setReplayResult] = useState<ReplayResponse | null>(null)
   const [sseReplays, setSseReplays] = useState<ReplayResponse[]>([])
@@ -56,10 +60,11 @@ export default function EndpointViewPage() {
   })
 
   useEffect(() => {
-    endpointsApi.list().then((list) => {
-      const ep = (list ?? []).find((e) => e.id === endpointId)
-      if (ep) setEndpoint(ep)
-    })
+    setEndpoint(null)
+    setEndpointError(false)
+    endpointsApi.get(endpointId)
+      .then(setEndpoint)
+      .catch(() => setEndpointError(true))
   }, [endpointId])
 
   useEffect(() => {
@@ -81,6 +86,11 @@ export default function EndpointViewPage() {
   const onTargetUrlChange = useCallback((val: string) => {
     setTargetUrl(val)
     localStorage.setItem(TARGET_URL_KEY, val)
+    if (val.trim() && !isValidUrl(val)) {
+      setUrlError("Enter a valid HTTP or HTTPS URL")
+    } else {
+      setUrlError("")
+    }
   }, [])
 
   async function onReplay(useModified: boolean) {
@@ -109,6 +119,29 @@ export default function EndpointViewPage() {
   }
 
   const captureUrl = endpoint ? `hookrelay.dev/hooks/${endpoint.slug}` : ""
+
+  if (endpointError) {
+    return (
+      <div className="flex flex-1 items-center justify-center p-8">
+        <div className="text-center max-w-md">
+          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl border border-red-500/20 bg-red-500/5">
+            <AlertTriangle className="h-8 w-8 text-red-400" />
+          </div>
+          <h2 className="mt-4 text-lg font-semibold text-foreground">
+            Endpoint not found
+          </h2>
+          <p className="mt-2 text-sm text-muted-foreground">
+            This endpoint doesn&apos;t exist or you don&apos;t have access to it.
+          </p>
+          <Link href="/dashboard">
+            <Button variant="outline" className="mt-4">
+              Go to dashboard
+            </Button>
+          </Link>
+        </div>
+      </div>
+    )
+  }
 
   return (
     <div className="flex h-[calc(100vh-3.5rem)] flex-col lg:flex-row overflow-hidden">
@@ -260,13 +293,16 @@ export default function EndpointViewPage() {
                       value={targetUrl}
                       onChange={(e) => onTargetUrlChange(e.target.value)}
                     />
+                    {urlError && (
+                      <p className="text-xs text-red-400">{urlError}</p>
+                    )}
                   </div>
 
                   <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
                     <Button
                       variant="ghost"
                       size="sm"
-                      disabled={replaying || !targetUrl.trim()}
+                      disabled={replaying || !targetUrl.trim() || !!urlError}
                       onClick={() => onReplay(false)}
                     >
                       <Send className="mr-1.5 h-3.5 w-3.5" />
@@ -274,7 +310,7 @@ export default function EndpointViewPage() {
                     </Button>
                     <Button
                       size="sm"
-                      disabled={replaying || !targetUrl.trim()}
+                      disabled={replaying || !targetUrl.trim() || !!urlError}
                       onClick={() => onReplay(true)}
                     >
                       <Send className="mr-1.5 h-3.5 w-3.5" />

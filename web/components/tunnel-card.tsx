@@ -5,6 +5,7 @@ import { Trash2, ExternalLink, MoreVertical } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { CopyButton } from "@/components/copy-button"
 import { TunnelStatusBadge } from "@/components/tunnel-status-badge"
+import { getTunnelUrl } from "@/lib/config"
 import type { TunnelResponse } from "@/types/api"
 
 interface TunnelCardProps {
@@ -14,7 +15,7 @@ interface TunnelCardProps {
 
 export function TunnelCard({ tunnel, onRevoke }: TunnelCardProps) {
   const [menuOpen, setMenuOpen] = useState(false)
-  const tunnelUrl = `https://hookrelay-v2.onrender.com/t/${tunnel.slug}`
+  const tunnelUrl = getTunnelUrl(tunnel.slug)
 
   const formatTime = (dateStr: string | null) => {
     if (!dateStr) return "Never"

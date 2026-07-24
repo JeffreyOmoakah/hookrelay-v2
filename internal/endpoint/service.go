@@ -97,6 +97,22 @@ func (s *Service) List(ctx context.Context, userID pgtype.UUID) ([]EndpointRespo
 	return results, nil
 }
 
+func (s *Service) Get(ctx context.Context, endpointID, userID pgtype.UUID) (EndpointResponse, error) {
+	row, err := s.repo.GetEndpointByIDAndUserID(ctx, repo.GetEndpointByIDAndUserIDParams{
+		ID:     endpointID,
+		UserID: userID,
+	})
+	if err != nil {
+		return EndpointResponse{}, ErrEndpointNotFound
+	}
+	return EndpointResponse{
+		ID:        row.ID,
+		Slug:      row.Slug,
+		Name:      row.Name,
+		CreatedAt: row.CreatedAt.Time,
+	}, nil
+}
+
 func (s *Service) Delete(ctx context.Context, endpointID, userID pgtype.UUID) error {
 	return s.repo.DeleteEndpoint(ctx, repo.DeleteEndpointParams{
 		ID:     endpointID,

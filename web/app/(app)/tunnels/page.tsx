@@ -1,6 +1,7 @@
 "use client"
 
 import { useState, useEffect } from "react"
+import Link from "next/link"
 import { Plus, Network, AlertTriangle, Loader2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { TunnelCard } from "@/components/tunnel-card"
@@ -115,9 +116,9 @@ export default function TunnelsPage() {
               <AlertTriangle className="h-4 w-4 text-amber-400 shrink-0 mt-0.5" />
               <div className="text-xs text-amber-400/80">
                 <span className="font-semibold">Free plan:</span> Ephemeral slugs only.{" "}
-                <a href="/settings/billing" className="underline hover:text-amber-400">
+                <Link href="/settings/billing" className="underline hover:text-amber-400">
                   Upgrade
-                </a>{" "}
+                </Link>{" "}
                 to reserve custom slugs.
               </div>
             </div>

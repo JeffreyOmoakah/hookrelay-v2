@@ -1,4 +1,5 @@
 import { PageHeader, RelatedLinks } from "@/components/docs"
+import { API_URL } from "@/lib/config"
 
 export default function TunnelsAPIPage() {
   return (
@@ -273,7 +274,7 @@ export default function TunnelsAPIPage() {
             </div>
             <div className="p-4 font-mono text-sm">
               <span className="text-primary">ANY</span>{" "}
-              <span className="text-foreground">https://hookrelay-v2.onrender.com/t/&#123;slug&#125;/*</span>
+              <span className="text-foreground">{API_URL}/t/&#123;slug&#125;/*</span>
             </div>
           </div>
           <p className="mt-3 text-xs text-muted-foreground">

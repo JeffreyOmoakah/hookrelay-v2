@@ -3,6 +3,7 @@
 import { useEffect, useState, useCallback } from "react"
 import { ChevronDown, ChevronRight, Play, Trash2, FlaskConical } from "lucide-react"
 import { scenarios as scenariosApi } from "@/lib/api"
+import { isValidUrl } from "@/lib/validate-url"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -31,6 +32,7 @@ export function ScenarioList({ endpointId }: ScenarioListProps) {
 
   // Run single
   const [runTargetUrl, setRunTargetUrl] = useState("")
+  const [runUrlError, setRunUrlError] = useState("")
   const [runDialogId, setRunDialogId] = useState<string | null>(null)
   const [running, setRunning] = useState(false)
   const [runResult, setRunResult] = useState<ScenarioRunResult | null>(null)
@@ -38,6 +40,7 @@ export function ScenarioList({ endpointId }: ScenarioListProps) {
   // Run all
   const [runAllOpen, setRunAllOpen] = useState(false)
   const [runAllTargetUrl, setRunAllTargetUrl] = useState("")
+  const [runAllUrlError, setRunAllUrlError] = useState("")
   const [runningAll, setRunningAll] = useState(false)
   const [bulkResult, setBulkResult] = useState<BulkRunResult | null>(null)
 
@@ -197,12 +200,23 @@ export function ScenarioList({ endpointId }: ScenarioListProps) {
               <Input
                 placeholder="https://localhost:3001/webhooks"
                 value={runTargetUrl}
-                onChange={(e) => setRunTargetUrl(e.target.value)}
+                onChange={(e) => {
+                  const val = e.target.value
+                  setRunTargetUrl(val)
+                  if (val.trim() && !isValidUrl(val)) {
+                    setRunUrlError("Enter a valid HTTP or HTTPS URL")
+                  } else {
+                    setRunUrlError("")
+                  }
+                }}
               />
+              {runUrlError && (
+                <p className="text-xs text-red-400">{runUrlError}</p>
+              )}
             </div>
             <Button
               size="sm"
-              disabled={running || !runTargetUrl.trim()}
+              disabled={running || !runTargetUrl.trim() || !!runUrlError}
               onClick={() => runDialogId && onRunSingle(runDialogId)}
               className="w-full"
             >
@@ -241,12 +255,23 @@ export function ScenarioList({ endpointId }: ScenarioListProps) {
               <Input
                 placeholder="https://staging.myapp.com/webhooks"
                 value={runAllTargetUrl}
-                onChange={(e) => setRunAllTargetUrl(e.target.value)}
+                onChange={(e) => {
+                  const val = e.target.value
+                  setRunAllTargetUrl(val)
+                  if (val.trim() && !isValidUrl(val)) {
+                    setRunAllUrlError("Enter a valid HTTP or HTTPS URL")
+                  } else {
+                    setRunAllUrlError("")
+                  }
+                }}
               />
+              {runAllUrlError && (
+                <p className="text-xs text-red-400">{runAllUrlError}</p>
+              )}
             </div>
             <Button
               size="sm"
-              disabled={runningAll || !runAllTargetUrl.trim()}
+              disabled={runningAll || !runAllTargetUrl.trim() || !!runAllUrlError}
               onClick={onRunAll}
               className="w-full"
             >

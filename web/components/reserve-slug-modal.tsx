@@ -4,6 +4,7 @@ import { useState } from "react"
 import { X, AlertTriangle } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
+import { TUNNEL_HOST } from "@/lib/config"
 
 interface ReserveSlugModalProps {
   open: boolean
@@ -91,7 +92,7 @@ export function ReserveSlugModal({
                     disabled={loading}
                   />
                   <div className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground/50 font-mono">
-                    hookrelay-v2.onrender.com/t/
+                    {TUNNEL_HOST}/t/
                   </div>
                 </div>
                 {!isValidSlug && (
