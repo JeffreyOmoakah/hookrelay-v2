@@ -70,6 +70,7 @@ export const auth = {
 // Endpoints
 export const endpoints = {
   list: () => request<EndpointResponse[]>("/api/v1/endpoints"),
+  get: (id: string) => request<EndpointResponse>(`/api/v1/endpoints/${id}`),
   create: (body: CreateEndpointRequest) =>
     request<EndpointResponse>("/api/v1/endpoints", {
       method: "POST",

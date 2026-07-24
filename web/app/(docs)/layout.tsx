@@ -51,7 +51,7 @@ export default function DocsLayout({
           </div>
 
           <div className="flex items-center gap-2">
-            <Link href="/">
+            <Link href="/dashboard">
               <Button variant="ghost" size="sm" className="gap-1.5 text-muted-foreground">
                 <ArrowLeft className="h-3.5 w-3.5" />
                 <span className="hidden sm:inline">Back to app</span>

@@ -200,6 +200,7 @@ func (app *application) mount() http.Handler {
     
         r.Route("/endpoints", func(r chi.Router) {
             r.Get("/", endpointHandler.List)
+            r.Get("/{id}", endpointHandler.Get)
             r.Post("/", endpointHandler.Create)
             r.Delete("/{id}", endpointHandler.Delete)
             r.Get("/{id}/events", eventHandler.ListByEndpoint)

@@ -68,6 +68,34 @@ func (h *Handler) List(w http.ResponseWriter, r *http.Request) {
 	pkgjson.Write(w, http.StatusOK, endpoints)
 }
 
+func (h *Handler) Get(w http.ResponseWriter, r *http.Request) {
+	user, ok := auth.UserFromContext(r.Context())
+	if !ok {
+		http.Error(w, "unauthorized", http.StatusUnauthorized)
+		return
+	}
+
+	idStr := chi.URLParam(r, "id")
+	var endpointID pgtype.UUID
+	if err := endpointID.Scan(idStr); err != nil {
+		http.Error(w, "invalid endpoint ID", http.StatusBadRequest)
+		return
+	}
+
+	ep, err := h.svc.Get(r.Context(), endpointID, user.ID)
+	if err != nil {
+		if errors.Is(err, ErrEndpointNotFound) {
+			http.Error(w, "endpoint not found", http.StatusNotFound)
+			return
+		}
+		h.logger.Error("failed to get endpoint", "error", err)
+		http.Error(w, "internal server error", http.StatusInternalServerError)
+		return
+	}
+
+	pkgjson.Write(w, http.StatusOK, ep)
+}
+
 func (h *Handler) Delete(w http.ResponseWriter, r *http.Request) {
 	user, ok := auth.UserFromContext(r.Context())
 	if !ok {
