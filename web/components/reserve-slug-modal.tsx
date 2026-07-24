@@ -91,7 +91,7 @@ export function ReserveSlugModal({
                     disabled={loading}
                   />
                   <div className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground/50 font-mono">
-                    tunnel.hookrelay.dev/t/
+                    hookrelay-v2.onrender.com/t/
                   </div>
                 </div>
                 {!isValidSlug && (
