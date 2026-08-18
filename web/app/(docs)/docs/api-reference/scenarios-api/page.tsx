@@ -175,9 +175,9 @@ export default function ScenariosAPIPage() {
       />
 
       <div className="mt-8">
-        <h2 className="text-lg font-semibold">Pass/fail criteria</h2>
-        <p className="mt-2 text-sm text-muted-foreground leading-relaxed">
-          A scenario passes if the target URL returns a <strong className="text-foreground">2xx status code</strong> (200-299).
+        <h2 className="display-sm text-[var(--ink)]">Pass/fail criteria</h2>
+        <p className="mt-2 text-sm text-[var(--body)] leading-relaxed">
+          A scenario passes if the target URL returns a <strong className="text-[var(--ink)]">2xx status code</strong> (200-299).
           Any other status code, network error, or timeout counts as a failure.
         </p>
       </div>

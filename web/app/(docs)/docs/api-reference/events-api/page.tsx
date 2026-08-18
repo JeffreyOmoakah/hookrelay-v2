@@ -90,18 +90,18 @@ export default function EventsAPIPage() {
       />
 
       <div className="mt-8">
-        <h2 className="text-lg font-semibold">Pagination</h2>
-        <p className="mt-2 text-sm text-muted-foreground leading-relaxed">
-          Use <code className="rounded bg-secondary px-1.5 py-0.5 text-xs font-mono">limit</code> and{" "}
-          <code className="rounded bg-secondary px-1.5 py-0.5 text-xs font-mono">offset</code> to paginate through events:
+        <h2 className="display-sm text-[var(--ink)]">Pagination</h2>
+        <p className="mt-2 text-sm text-[var(--body)] leading-relaxed">
+          Use <code className="rounded bg-[var(--canvas-soft-2)] px-1.5 py-0.5 text-xs font-mono">limit</code> and{" "}
+          <code className="rounded bg-[var(--canvas-soft-2)] px-1.5 py-0.5 text-xs font-mono">offset</code> to paginate through events:
         </p>
         <div className="mt-3 space-y-2">
-          <p className="text-sm text-muted-foreground">First page:</p>
-          <code className="block rounded-lg border border-border bg-[#0a0a0a] px-4 py-2 font-mono text-xs text-muted-foreground">
+          <p className="text-sm text-[var(--body)]">First page:</p>
+          <code className="block rounded-lg border border-[var(--hairline)] bg-[var(--ink)] px-4 py-2 font-mono text-xs text-[var(--body)]">
             GET /api/v1/endpoints/{`{id}`}/events?limit=50&offset=0
           </code>
-          <p className="text-sm text-muted-foreground">Second page:</p>
-          <code className="block rounded-lg border border-border bg-[#0a0a0a] px-4 py-2 font-mono text-xs text-muted-foreground">
+          <p className="text-sm text-[var(--body)]">Second page:</p>
+          <code className="block rounded-lg border border-[var(--hairline)] bg-[var(--ink)] px-4 py-2 font-mono text-xs text-[var(--body)]">
             GET /api/v1/endpoints/{`{id}`}/events?limit=50&offset=50
           </code>
         </div>

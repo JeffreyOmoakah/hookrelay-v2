@@ -49,7 +49,7 @@ export default function APIKeysAPIPage() {
       />
 
       <Callout type="warning" title="Copy your key immediately">
-        The full API key (in the <code className="rounded bg-secondary px-1 text-xs font-mono">key</code> field) is only shown once
+        The full API key (in the <code className="rounded bg-[var(--canvas-soft-2)] px-1 text-xs font-mono">key</code> field) is only shown once
         at creation time. After this response, you can only see the prefix (first 8 characters).
       </Callout>
 
@@ -69,9 +69,9 @@ export default function APIKeysAPIPage() {
       />
 
       <div className="mt-8">
-        <h2 className="text-lg font-semibold">Using API keys</h2>
-        <p className="mt-2 text-sm text-muted-foreground leading-relaxed">
-          Pass the API key in the <code className="rounded bg-secondary px-1.5 py-0.5 text-xs font-mono">Authorization</code> header:
+        <h2 className="display-sm text-[var(--ink)]">Using API keys</h2>
+        <p className="mt-2 text-sm text-[var(--body)] leading-relaxed">
+          Pass the API key in the <code className="rounded bg-[var(--canvas-soft-2)] px-1.5 py-0.5 text-xs font-mono">Authorization</code> header:
         </p>
         <CodeBlock
           code={`curl -X POST https://hookrelay.dev/api/v1/endpoints/{id}/run-all \\
@@ -83,9 +83,9 @@ export default function APIKeysAPIPage() {
       </div>
 
       <div className="mt-8">
-        <h2 className="text-lg font-semibold">Key format</h2>
-        <p className="mt-2 text-sm text-muted-foreground leading-relaxed">
-          API keys have the format <code className="rounded bg-secondary px-1.5 py-0.5 text-xs font-mono">hr_live_</code> followed by
+        <h2 className="display-sm text-[var(--ink)]">Key format</h2>
+        <p className="mt-2 text-sm text-[var(--body)] leading-relaxed">
+          API keys have the format <code className="rounded bg-[var(--canvas-soft-2)] px-1.5 py-0.5 text-xs font-mono">hr_live_</code> followed by
           32 random bytes encoded as base64url.
         </p>
         <CodeBlock
@@ -95,22 +95,22 @@ export default function APIKeysAPIPage() {
       </div>
 
       <div className="mt-8">
-        <h2 className="text-lg font-semibold">Security</h2>
-        <ul className="mt-3 space-y-2 text-sm text-muted-foreground">
+        <h2 className="display-sm text-[var(--ink)]">Security</h2>
+        <ul className="mt-3 space-y-2 text-sm text-[var(--body)]">
           <li className="flex items-start gap-2">
-            <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-primary" />
+            <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--ink)]" />
             API keys are stored as bcrypt hashes (cost 12) — the full key is never stored in plaintext
           </li>
           <li className="flex items-start gap-2">
-            <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-primary" />
+            <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--ink)]" />
             Only the first 8 characters (prefix) are stored in plaintext for fast lookup
           </li>
           <li className="flex items-start gap-2">
-            <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-primary" />
+            <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--ink)]" />
             Revoked keys are immediately invalidated
           </li>
           <li className="flex items-start gap-2">
-            <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-primary" />
+            <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--ink)]" />
             Never commit API keys to your repository — use environment variables or secrets management
           </li>
         </ul>

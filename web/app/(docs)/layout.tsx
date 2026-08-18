@@ -15,36 +15,31 @@ export default function DocsLayout({
   const [sidebarOpen, setSidebarOpen] = useState(false)
 
   return (
-    <div className="min-h-screen bg-background">
-      {/* Mobile overlay */}
+    <div className="min-h-screen bg-[var(--canvas-soft)]">
       {sidebarOpen && (
         <div
-          className="fixed inset-0 z-40 bg-black/60 backdrop-blur-sm lg:hidden"
+          className="fixed inset-0 z-40 bg-black/20 lg:hidden"
           onClick={() => setSidebarOpen(false)}
         />
       )}
 
-      {/* Top navbar */}
-      <header className="sticky top-0 z-50 border-b border-border/40 bg-background/80 backdrop-blur-xl">
-        <div className="mx-auto flex h-14 max-w-[1400px] items-center justify-between px-4 lg:px-6">
+      <header className="sticky top-0 z-50 border-b border-[var(--hairline)] bg-[var(--canvas)]">
+        <div className="mx-auto flex h-16 max-w-[1400px] items-center justify-between px-4 lg:px-6">
           <div className="flex items-center gap-4">
             <button
-              className="lg:hidden text-muted-foreground hover:text-foreground transition-colors"
+              className="lg:hidden text-[var(--body)] hover:text-[var(--ink)] transition-colors"
               onClick={() => setSidebarOpen(true)}
             >
               <Menu className="h-5 w-5" />
             </button>
             <Link href="/" className="flex items-center gap-2.5 group">
-              <div className="relative">
-                <Radio className="h-5 w-5 text-primary transition-colors group-hover:text-primary/80" />
-                <div className="absolute inset-0 -z-10 rounded-full bg-primary/20 blur-md opacity-0 transition-opacity group-hover:opacity-100" />
-              </div>
-              <span className="font-semibold tracking-tight">HookRelay</span>
+              <Radio className="h-5 w-5 text-[var(--ink)] transition-colors group-hover:text-[var(--body)]" />
+              <span className="text-body-sm-strong">HookRelay</span>
             </Link>
             <div className="hidden items-center gap-1 sm:flex">
-              <span className="text-muted-foreground/40">/</span>
-              <div className="flex items-center gap-1.5 text-sm font-medium text-foreground">
-                <BookOpen className="h-3.5 w-3.5 text-primary" />
+              <span className="text-[var(--mute)]">/</span>
+              <div className="flex items-center gap-1.5 text-body-sm text-[var(--body)]">
+                <BookOpen className="h-3.5 w-3.5 text-[var(--link)]" />
                 Documentation
               </div>
             </div>
@@ -52,7 +47,7 @@ export default function DocsLayout({
 
           <div className="flex items-center gap-2">
             <Link href="/dashboard">
-              <Button variant="ghost" size="sm" className="gap-1.5 text-muted-foreground">
+              <Button variant="ghost" size="sm" className="gap-1.5 text-[var(--body)]">
                 <ArrowLeft className="h-3.5 w-3.5" />
                 <span className="hidden sm:inline">Back to app</span>
                 <span className="sm:hidden">App</span>
@@ -62,22 +57,20 @@ export default function DocsLayout({
         </div>
       </header>
 
-      {/* Main content area */}
       <div className="mx-auto max-w-[1400px] lg:px-6">
         <div className="flex gap-8">
-          {/* Mobile sidebar */}
           <aside
             className={cn(
-              "fixed inset-y-0 left-0 z-50 w-[280px] shrink-0 overflow-y-auto border-r border-border/30 bg-background py-8 px-4 transition-transform lg:hidden",
+              "fixed inset-y-0 left-0 z-50 w-[280px] shrink-0 overflow-y-auto border-r border-[var(--hairline)] bg-[var(--canvas)] py-8 px-4 transition-transform lg:hidden",
               sidebarOpen ? "translate-x-0" : "-translate-x-full"
             )}
-            style={{ top: "3.5rem", height: "calc(100vh - 3.5rem)" }}
+            style={{ top: "4rem", height: "calc(100vh - 4rem)" }}
           >
             <div className="flex items-center justify-between mb-4 lg:hidden">
-              <span className="text-sm font-medium text-muted-foreground">Navigation</span>
+              <span className="text-body-sm text-[var(--body)]">Navigation</span>
               <button
                 onClick={() => setSidebarOpen(false)}
-                className="text-muted-foreground hover:text-foreground transition-colors"
+                className="text-[var(--body)] hover:text-[var(--ink)] transition-colors"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -85,13 +78,11 @@ export default function DocsLayout({
             <DocsSidebar />
           </aside>
 
-          {/* Desktop sidebar */}
-          <aside className="sticky top-14 hidden h-[calc(100vh-3.5rem)] w-[240px] shrink-0 overflow-y-auto border-r border-border/30 py-8 lg:block">
+          <aside className="sticky top-16 hidden h-[calc(100vh-4rem)] w-[240px] shrink-0 overflow-y-auto border-r border-[var(--hairline)] bg-[var(--canvas)] py-8 lg:block">
             <DocsSidebar />
           </aside>
 
-          {/* Content */}
-          <main className="min-w-0 flex-1 py-8 lg:py-12 px-4 sm:px-0">
+          <main className="min-w-0 flex-1 py-12 px-4 sm:px-0">
             {children}
           </main>
         </div>

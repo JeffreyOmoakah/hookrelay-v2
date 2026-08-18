@@ -41,23 +41,23 @@ export function EventRow({ event, selected, onClick }: EventRowProps) {
     <button
       onClick={onClick}
       className={cn(
-        "w-full text-left pl-3 pr-3 py-2.5 border-b border-border border-l-2 transition-all animate-fade-in",
+        "w-full text-left pl-3 pr-3 py-2.5 border-b border-[var(--hairline)] border-l-2 transition-all animate-fade-in",
         border,
         selected
-          ? "bg-primary/5"
-          : "border-l-opacity-40 hover:bg-secondary/50 hover:border-l-opacity-70"
+          ? "bg-[var(--canvas-soft)]"
+          : "hover:bg-[var(--canvas-soft-2)]"
       )}
     >
       <div className="flex items-center gap-2">
         <MethodBadge method={event.method} />
-        <span className="text-xs text-muted-foreground">
+        <span className="text-xs text-[var(--mute)]">
           {timeAgo(event.received_at)}
         </span>
-        <span className="ml-auto text-[10px] font-mono text-muted-foreground/50">
+        <span className="ml-auto text-[10px] font-mono text-[var(--mute)]/50">
           {event.source_ip}
         </span>
       </div>
-      <p className="mt-1 truncate font-mono text-xs text-muted-foreground/80">
+      <p className="mt-1 truncate font-mono text-xs text-[var(--body)]">
         {bodyPreview}
       </p>
     </button>

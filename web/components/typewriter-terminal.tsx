@@ -50,43 +50,35 @@ export function TypewriterTerminal() {
   const isTyping = !typingDone
 
   return (
-    <div className="rounded-lg border border-[#1f1f1f] bg-[#0a0a0a] shadow-[0_0_50px_rgba(34,197,94,0.04)] overflow-hidden">
-      <div className="flex items-center gap-2 border-b border-[#1f1f1f] px-4 py-2.5 bg-[#0c0c0c]">
+    <div className="overflow-hidden rounded-md bg-[var(--ink)] shadow-level-4">
+      <div className="flex items-center gap-2 border-b border-white/10 bg-[var(--ink)] px-4 py-2.5">
         <div className="flex items-center gap-1.5">
-          <div className="h-3 w-3 rounded-full bg-[#ff5f57]" />
-          <div className="h-3 w-3 rounded-full bg-[#febc2e]" />
-          <div className="h-3 w-3 rounded-full bg-[#28c840]" />
+          <div className="size-3 rounded-full bg-[#ff5f57]" />
+          <div className="size-3 rounded-full bg-[#febc2e]" />
+          <div className="size-3 rounded-full bg-[#28c840]" />
         </div>
-        <span className="ml-2 text-[10px] font-mono text-muted-foreground/30 tracking-widest uppercase">
+        <span className="caption-mono ml-2 uppercase tracking-widest text-white/30">
           Terminal
         </span>
       </div>
 
-      <div className="relative p-5 font-mono text-sm leading-relaxed overflow-hidden">
-        <div
-          className="absolute inset-0 pointer-events-none opacity-20"
-          style={{
-            background:
-              "repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.1) 2px, rgba(0,0,0,0.1) 4px)",
-          }}
-        />
-
+      <div className="relative overflow-hidden p-5 code-text leading-relaxed text-white/80">
         <div className="relative">
           {lineStates.map((line, i) => (
             <div key={i} className="flex">
               {i === 0 ? (
                 <>
-                  <span className="text-primary select-none">$&nbsp;</span>
-                  <span className="text-muted-foreground">{line.slice(2)}</span>
+                  <span className="select-none text-[var(--cyan)]">$&nbsp;</span>
+                  <span className="text-white/60">{line.slice(2)}</span>
                 </>
               ) : (
-                <span className="text-muted-foreground">{line}</span>
+                <span className="text-white/60">{line}</span>
               )}
             </div>
           ))}
 
           {isTyping && (
-            <span className="animate-blink text-primary font-bold select-none">
+            <span className="animate-blink select-none font-bold text-[var(--cyan)]">
               {activeChar > 0 || activeLine > 0 ? "" : "$ "}▋
             </span>
           )}
@@ -94,22 +86,22 @@ export function TypewriterTerminal() {
 
         {showResponse && (
           <div className="mt-4 animate-fade-in">
-            <div className="flex items-center gap-1">
-              <span className="text-primary font-bold">✓</span>
-              <span className="text-primary">Captured</span>
-              <span className="text-foreground ml-2">payment.failed</span>
-              <span className="text-muted-foreground ml-2">[142ms]</span>
-              <span className="text-muted-foreground ml-1">POST /hooks/abc123xyz</span>
+            <div className="flex flex-wrap items-center gap-1">
+              <span className="text-[var(--cyan)]">✓</span>
+              <span className="text-[var(--cyan)]">Captured</span>
+              <span className="ml-2 text-white">payment.failed</span>
+              <span className="ml-2 text-white/40">[142ms]</span>
+              <span className="ml-1 text-white/40">POST /hooks/abc123xyz</span>
             </div>
           </div>
         )}
 
         {showResponse && (
-          <span className="mt-2 inline-block h-[18px] w-[9px] animate-blink bg-primary/70" />
+          <span className="mt-2 inline-block h-[18px] w-[9px] animate-blink bg-[var(--cyan)]/70" />
         )}
 
         {!showResponse && !isTyping && (
-          <span className="mt-1 inline-block h-[18px] w-[9px] animate-blink bg-primary/70" />
+          <span className="mt-1 inline-block h-[18px] w-[9px] animate-blink bg-[var(--cyan)]/70" />
         )}
       </div>
     </div>

@@ -23,11 +23,11 @@ export function CopyButton({ value, className }: CopyButtonProps) {
     <Button
       variant="ghost"
       size="sm"
-      className={cn("h-7 w-7 p-0 text-muted-foreground hover:text-foreground", className)}
+      className={cn("h-7 w-7 p-0 text-[var(--mute)] hover:text-[var(--ink)]", className)}
       onClick={onCopy}
     >
       {copied ? (
-        <Check className="h-3.5 w-3.5 text-primary" />
+        <Check className="h-3.5 w-3.5 text-[var(--link)]" />
       ) : (
         <Copy className="h-3.5 w-3.5" />
       )}

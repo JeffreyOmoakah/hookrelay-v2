@@ -18,7 +18,7 @@ import { PayloadEditor } from "@/components/payload-editor"
 import { ReplayPanel } from "@/components/replay-panel"
 import { MethodBadge } from "@/components/method-badge"
 import { ScenarioList, SaveScenarioDialog } from "@/components/scenario-list"
-import { Inbox, Send, FlaskConical, ArrowRight, ArrowLeft, Radio, AlertTriangle } from "lucide-react"
+import { Inbox, Send, FlaskConical, ArrowLeft, Radio, AlertTriangle } from "lucide-react"
 import type { EndpointResponse, EventResponse, ReplayResponse } from "@/types/api"
 
 const TARGET_URL_KEY = "hookrelay:target_url"
@@ -124,13 +124,13 @@ export default function EndpointViewPage() {
     return (
       <div className="flex flex-1 items-center justify-center p-8">
         <div className="text-center max-w-md">
-          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl border border-red-500/20 bg-red-500/5">
-            <AlertTriangle className="h-8 w-8 text-red-400" />
+          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-[var(--error-soft)]">
+            <AlertTriangle className="h-8 w-8 text-[var(--error)]" />
           </div>
-          <h2 className="mt-4 text-lg font-semibold text-foreground">
+          <h2 className="mt-4 text-lg font-semibold text-[var(--ink)]">
             Endpoint not found
           </h2>
-          <p className="mt-2 text-sm text-muted-foreground">
+          <p className="mt-2 text-body-sm text-[var(--body)]">
             This endpoint doesn&apos;t exist or you don&apos;t have access to it.
           </p>
           <Link href="/dashboard">
@@ -145,53 +145,45 @@ export default function EndpointViewPage() {
 
   return (
     <div className="flex h-[calc(100vh-3.5rem)] flex-col lg:flex-row overflow-hidden">
-      {/* Left panel — Event feed */}
-      <div className={`flex flex-col border-r border-border ${
+      <div className={`flex flex-col border-r border-[var(--hairline)] ${
         selectedEvent ? "hidden lg:flex lg:w-[40%] lg:min-w-[300px]" : "flex-1 lg:flex-none lg:w-[40%] lg:min-w-[300px]"
       }`}>
-        {/* Panel header */}
-        <div className="flex items-center justify-between border-b border-border px-4 py-3">
+        <div className="flex items-center justify-between border-b border-[var(--hairline)] px-4 py-3">
           <LiveIndicator connected={connected} />
-          <span className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground/40">
+          <span className="caption-mono text-[var(--mute)]">
             {events.length} event{events.length !== 1 ? "s" : ""}
           </span>
         </div>
 
-        {/* Endpoint URL bar */}
         {endpoint && (
-          <div className="flex items-center gap-2 border-b border-border bg-[#0c0c0c] px-4 py-2.5">
-            <Radio className="h-3.5 w-3.5 shrink-0 text-muted-foreground/40" />
-            <code className="flex-1 truncate font-mono text-xs text-muted-foreground">
+          <div className="flex items-center gap-2 border-b border-[var(--hairline)] bg-[var(--canvas-soft)] px-4 py-2.5">
+            <Radio className="h-3.5 w-3.5 shrink-0 text-[var(--mute)]" />
+            <code className="flex-1 truncate font-mono text-xs text-[var(--body)]">
               {captureUrl}
             </code>
             <CopyButton value={`https://${captureUrl}`} />
           </div>
         )}
 
-        {/* Scenarios */}
         <ScenarioList key={scenarioKey} endpointId={endpointId} />
 
-        {/* Event list */}
-        <div className="flex-1 overflow-y-auto">
+        <div className="flex-1 overflow-y-auto bg-[var(--canvas)]">
           {loading ? (
             <div className="flex flex-col items-center justify-center py-16">
-              <div className="h-6 w-6 animate-spin rounded-full border-2 border-primary border-t-transparent" />
-              <p className="mt-3 text-sm text-muted-foreground">
+              <div className="h-6 w-6 animate-spin rounded-full border-2 border-[var(--ink)] border-t-transparent" />
+              <p className="mt-3 text-body-sm text-[var(--mute)]">
                 Loading events...
               </p>
             </div>
           ) : events.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-16">
-              <div className="relative">
-                <div className="absolute inset-0 rounded-full bg-primary/5 blur-xl" />
-                <div className="relative flex h-14 w-14 items-center justify-center rounded-xl border border-border bg-card">
-                  <Inbox className="h-6 w-6 text-muted-foreground/50" />
-                </div>
+              <div className="flex h-14 w-14 items-center justify-center rounded-lg border border-[var(--hairline)] bg-[var(--canvas-soft)]">
+                <Inbox className="h-6 w-6 text-[var(--mute)]" />
               </div>
-              <p className="mt-4 text-sm font-medium text-muted-foreground">
+              <p className="mt-4 text-body-sm font-medium text-[var(--body)]">
                 No events yet
               </p>
-              <p className="mt-1 text-xs text-muted-foreground/60">
+              <p className="mt-1 text-xs text-[var(--mute)]">
                 Send a webhook to your capture URL
               </p>
             </div>
@@ -222,48 +214,45 @@ export default function EndpointViewPage() {
         </div>
       </div>
 
-      {/* Right panel — Event detail */}
       <div className={`flex flex-col overflow-hidden ${
         selectedEvent ? "flex-1" : "hidden lg:flex lg:flex-1"
       }`}>
         {!selectedEvent ? (
           <div className="flex flex-1 items-center justify-center">
             <div className="text-center">
-              <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl border border-border bg-card">
-                <ArrowRight className="h-6 w-6 rotate-180 text-muted-foreground/30" />
+              <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl border border-[var(--hairline)] bg-[var(--canvas-soft)]">
+                <ArrowLeft className="h-6 w-6 text-[var(--mute)]" />
               </div>
-              <p className="mt-4 text-sm text-muted-foreground">
+              <p className="mt-4 text-body-sm text-[var(--body)]">
                 Select an event to inspect
               </p>
-              <p className="mt-1 text-xs text-muted-foreground/50">
+              <p className="mt-1 text-xs text-[var(--mute)]">
                 Click any event in the feed on the left
               </p>
             </div>
           </div>
         ) : (
           <>
-            {/* Event header */}
-            <div className="flex items-center gap-3 border-b border-border px-4 py-3 lg:px-5 lg:py-3.5">
+            <div className="flex items-center gap-3 border-b border-[var(--hairline)] px-4 py-3 lg:px-5 lg:py-3.5">
               <button
                 onClick={() => setSelectedEvent(null)}
-                className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors lg:hidden"
+                className="flex items-center gap-1.5 text-body-sm text-[var(--body)] hover:text-[var(--ink)] transition-colors lg:hidden"
               >
                 <ArrowLeft className="h-4 w-4" />
                 <span>Back</span>
               </button>
               <MethodBadge method={selectedEvent.method} />
-              <span className="hidden sm:inline text-sm text-muted-foreground">
+              <span className="hidden sm:inline text-body-sm text-[var(--body)]">
                 {new Date(selectedEvent.received_at).toLocaleString()}
               </span>
-              <span className="sm:hidden text-xs text-muted-foreground">
+              <span className="sm:hidden text-xs text-[var(--body)]">
                 {new Date(selectedEvent.received_at).toLocaleDateString()}
               </span>
-              <span className="ml-auto hidden sm:inline font-mono text-[10px] text-muted-foreground/40">
+              <span className="ml-auto hidden sm:inline caption-mono text-[var(--mute)]">
                 {selectedEvent.id.slice(0, 8)}...
               </span>
             </div>
 
-            {/* Tabs */}
             <Tabs defaultValue="payload" className="flex flex-1 flex-col overflow-hidden">
               <TabsList className="mx-4 mt-2">
                 <TabsTrigger value="payload">Payload</TabsTrigger>
@@ -271,7 +260,6 @@ export default function EndpointViewPage() {
                 <TabsTrigger value="replays">Replays</TabsTrigger>
               </TabsList>
 
-              {/* Payload tab */}
               <TabsContent
                 value="payload"
                 className="flex-1 overflow-y-auto px-4 py-3"
@@ -279,7 +267,7 @@ export default function EndpointViewPage() {
                 <PayloadEditor
                   value={editorValue}
                   onChange={setEditorValue}
-                  className="rounded-md border border-border overflow-hidden"
+                  className="rounded-md border border-[var(--hairline)] overflow-hidden"
                 />
 
                 <div className="mt-4 space-y-3">
@@ -294,7 +282,7 @@ export default function EndpointViewPage() {
                       onChange={(e) => onTargetUrlChange(e.target.value)}
                     />
                     {urlError && (
-                      <p className="text-xs text-red-400">{urlError}</p>
+                      <p className="text-xs text-[var(--error)]">{urlError}</p>
                     )}
                   </div>
 
@@ -330,39 +318,37 @@ export default function EndpointViewPage() {
                     </Button>
                   )}
 
-                  {/* Animated replay result */}
                   {replayResult && (
                     <ReplayResultInline result={replayResult} />
                   )}
                 </div>
               </TabsContent>
 
-              {/* Headers tab */}
               <TabsContent
                 value="headers"
                 className="flex-1 overflow-y-auto px-4 py-3"
               >
-                <div className="rounded-md border border-border">
+                <div className="rounded-md border border-[var(--hairline)]">
                   <table className="w-full text-xs">
                     <thead>
-                      <tr className="border-b border-border bg-secondary/30">
-                        <th className="px-3 py-2 text-left font-medium text-muted-foreground">
+                      <tr className="border-b border-[var(--hairline)] bg-[var(--canvas-soft)]">
+                        <th className="px-3 py-2 text-left font-medium text-[var(--mute)]">
                           Header
                         </th>
-                        <th className="px-3 py-2 text-left font-medium text-muted-foreground">
+                        <th className="px-3 py-2 text-left font-medium text-[var(--mute)]">
                           Value
                         </th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-border">
+                    <tbody className="divide-y divide-[var(--hairline)]">
                       {selectedEvent.headers &&
                         Object.entries(selectedEvent.headers).map(
                           ([name, values]) => (
                             <tr key={name}>
-                              <td className="px-3 py-2 font-mono text-foreground">
+                              <td className="px-3 py-2 font-mono text-[var(--ink)]">
                                 {name}
                               </td>
-                              <td className="px-3 py-2 font-mono text-muted-foreground">
+                              <td className="px-3 py-2 font-mono text-[var(--body)]">
                                 {Array.isArray(values)
                                   ? values.join(", ")
                                   : String(values)}
@@ -375,7 +361,6 @@ export default function EndpointViewPage() {
                 </div>
               </TabsContent>
 
-              {/* Replays tab */}
               <TabsContent
                 value="replays"
                 className="flex-1 overflow-y-auto px-4 py-3"
@@ -413,9 +398,9 @@ function ReplayResultInline({ result }: { result: ReplayResponse }) {
   const isFailed = result.status === "failed" || result.status === "timeout"
 
   const styles = {
-    pending: "border-yellow-500/20 bg-yellow-500/5 text-yellow-400",
-    success: "border-green-500/20 bg-green-500/5 text-green-400",
-    failed: "border-red-500/20 bg-red-500/5 text-red-400",
+    pending: "border-[var(--warning)]/20 bg-[var(--warning-soft)] text-[var(--warning-deep)]",
+    success: "border-[var(--cyan)]/20 bg-[var(--cyan-soft)] text-[var(--cyan-deep)]",
+    failed: "border-[var(--error)]/20 bg-[var(--error-soft)] text-[var(--error)]",
   }
 
   const style = isPending

@@ -10,18 +10,16 @@ interface StepProps {
 export function Step({ number, title, children, className }: StepProps) {
   return (
     <div className={cn("relative flex gap-4 py-4", className)}>
-      {/* Step number */}
       <div className="flex shrink-0 flex-col items-center">
-        <div className="flex h-8 w-8 items-center justify-center rounded-full bg-primary/10 text-sm font-bold text-primary ring-1 ring-primary/20">
+        <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[var(--canvas-soft-2)] text-body-sm-strong text-[var(--ink)] ring-1 ring-[var(--hairline)]">
           {number}
         </div>
-        <div className="mt-2 w-px flex-1 bg-gradient-to-b from-border/50 to-transparent" />
+        <div className="mt-2 w-px flex-1 bg-[var(--hairline)]" />
       </div>
 
-      {/* Content */}
       <div className="min-w-0 flex-1 pb-4">
-        <h3 className="text-base font-semibold text-foreground">{title}</h3>
-        <div className="mt-2 text-sm text-muted-foreground leading-relaxed">
+        <h3 className="text-body-md-strong text-[var(--ink)]">{title}</h3>
+        <div className="mt-2 text-body-sm text-[var(--body)] leading-relaxed">
           {children}
         </div>
       </div>

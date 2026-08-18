@@ -11,19 +11,19 @@ export function PageHeader({ title, description, badge, className }: PageHeaderP
   return (
     <div className={cn("mb-8", className)}>
       {badge && (
-        <span className="mb-3 inline-flex items-center rounded-full bg-primary/10 px-3 py-1 text-[10px] font-semibold uppercase tracking-wider text-primary">
+        <span className="mb-3 inline-flex items-center rounded-full bg-[var(--link-bg-soft)] px-3 py-1 caption-mono uppercase text-[var(--link)]">
           {badge}
         </span>
       )}
-      <h1 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
+      <h1 className="display-lg text-[var(--ink)]">
         {title}
       </h1>
       {description && (
-        <p className="mt-3 text-base text-muted-foreground leading-relaxed max-w-2xl">
+        <p className="mt-3 text-body-lg text-[var(--body)] leading-relaxed max-w-2xl">
           {description}
         </p>
       )}
-      <div className="mt-6 h-px bg-gradient-to-r from-border via-border/50 to-transparent" />
+      <div className="mt-6 h-px bg-[var(--hairline)]" />
     </div>
   )
 }

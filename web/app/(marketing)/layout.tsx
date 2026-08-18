@@ -1,6 +1,5 @@
 import Link from "next/link"
 import { Radio } from "lucide-react"
-import { Button } from "@/components/ui/button"
 
 export default function MarketingLayout({
   children,
@@ -8,50 +7,41 @@ export default function MarketingLayout({
   children: React.ReactNode
 }) {
   return (
-    <div className="min-h-screen">
-      {/* Navbar */}
-      <header className="sticky top-0 z-50 border-b border-border/40 bg-background/60 backdrop-blur-xl">
-        <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4">
-          <Link href="/" className="flex items-center gap-2.5 group">
-            <div className="relative">
-              <Radio className="h-5 w-5 text-primary transition-colors group-hover:text-primary/80" />
-              <div className="absolute inset-0 -z-10 rounded-full bg-primary/20 blur-md opacity-0 transition-opacity group-hover:opacity-100" />
-            </div>
-            <span className="font-semibold tracking-tight">HookRelay</span>
+    <div className="min-h-screen bg-[var(--canvas-soft)]">
+      <header className="sticky top-0 z-50 border-b border-[var(--hairline)] bg-[var(--canvas)]">
+        <div className="mx-auto flex h-16 max-w-page items-center justify-between px-6">
+          <Link href="/" className="flex items-center gap-2.5">
+            <Radio className="size-5 text-[var(--ink)]" />
+            <span className="text-body-sm-strong tracking-tight">HookRelay</span>
           </Link>
 
-          <nav className="flex items-center gap-1">
-            <Link href="/docs" className="hidden sm:block">
-              <Button
-                variant="ghost"
-                size="sm"
-                className="text-muted-foreground hover:text-foreground"
-              >
-                Docs
-              </Button>
+          <nav className="hidden items-center gap-1 sm:flex">
+            <Link
+              href="/docs"
+              className="rounded-full px-3 py-2 text-body-sm text-[var(--body)] transition-colors hover:text-[var(--ink)]"
+            >
+              Docs
             </Link>
-            <Link href="/pricing" className="hidden sm:block">
-              <Button
-                variant="ghost"
-                size="sm"
-                className="text-muted-foreground hover:text-foreground"
-              >
-                Pricing
-              </Button>
-            </Link>
-            <Link href="/auth/login">
-              <Button
-                variant="ghost"
-                size="sm"
-                className="text-muted-foreground hover:text-foreground"
-              >
-                Sign in
-              </Button>
-            </Link>
-            <Link href="/auth/register">
-              <Button size="sm">Get Started</Button>
+            <Link
+              href="/pricing"
+              className="rounded-full px-3 py-2 text-body-sm text-[var(--body)] transition-colors hover:text-[var(--ink)]"
+            >
+              Pricing
             </Link>
           </nav>
+
+          <div className="flex items-center gap-2">
+            <Link href="/auth/login">
+              <span className="inline-flex h-7 items-center rounded-sm px-2 text-body-sm-strong text-[var(--ink)] transition-colors hover:text-[var(--body)]">
+                Log In
+              </span>
+            </Link>
+            <Link href="/auth/register">
+              <span className="inline-flex h-7 items-center rounded-sm bg-[var(--ink)] px-2 text-body-sm-strong text-[var(--canvas)] transition-colors hover:bg-[var(--ink)]/90">
+                Sign Up
+              </span>
+            </Link>
+          </div>
         </div>
       </header>
 

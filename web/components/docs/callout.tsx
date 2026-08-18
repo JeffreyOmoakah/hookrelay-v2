@@ -10,28 +10,28 @@ interface CalloutProps {
 
 const STYLES = {
   info: {
-    border: "border-blue-500/20",
-    bg: "bg-blue-500/5",
-    icon: <Info className="h-4 w-4 text-blue-400" />,
-    title: "text-blue-400",
+    border: "border-[var(--link)]/20",
+    bg: "bg-[var(--link-bg-soft)]",
+    icon: <Info className="h-4 w-4 text-[var(--link)]" />,
+    title: "text-[var(--link)]",
   },
   warning: {
-    border: "border-yellow-500/20",
-    bg: "bg-yellow-500/5",
-    icon: <AlertTriangle className="h-4 w-4 text-yellow-400" />,
-    title: "text-yellow-400",
+    border: "border-[var(--warning)]/20",
+    bg: "bg-[var(--warning-soft)]",
+    icon: <AlertTriangle className="h-4 w-4 text-[var(--warning-deep)]" />,
+    title: "text-[var(--warning-deep)]",
   },
   tip: {
-    border: "border-green-500/20",
-    bg: "bg-green-500/5",
-    icon: <Lightbulb className="h-4 w-4 text-green-400" />,
-    title: "text-green-400",
+    border: "border-[var(--cyan)]/20",
+    bg: "bg-[var(--cyan-soft)]",
+    icon: <Lightbulb className="h-4 w-4 text-[var(--cyan-deep)]" />,
+    title: "text-[var(--cyan-deep)]",
   },
   note: {
-    border: "border-border",
-    bg: "bg-secondary/30",
-    icon: <AlertCircle className="h-4 w-4 text-muted-foreground" />,
-    title: "text-muted-foreground",
+    border: "border-[var(--hairline)]",
+    bg: "bg-[var(--canvas-soft)]",
+    icon: <AlertCircle className="h-4 w-4 text-[var(--mute)]" />,
+    title: "text-[var(--mute)]",
   },
 }
 
@@ -39,16 +39,16 @@ export function Callout({ type = "info", title, children, className }: CalloutPr
   const style = STYLES[type]
 
   return (
-    <div className={cn("my-4 rounded-lg border p-4", style.border, style.bg, className)}>
+    <div className={cn("my-4 rounded-md border p-4", style.border, style.bg, className)}>
       <div className="flex items-start gap-3">
         <div className="mt-0.5 shrink-0">{style.icon}</div>
         <div className="min-w-0">
           {title && (
-            <p className={cn("mb-1 text-sm font-semibold", style.title)}>
+            <p className={cn("mb-1 text-body-sm-strong", style.title)}>
               {title}
             </p>
           )}
-          <div className="text-sm text-muted-foreground leading-relaxed">
+          <div className="text-body-sm text-[var(--body)] leading-relaxed">
             {children}
           </div>
         </div>

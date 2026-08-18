@@ -10,34 +10,34 @@ export default function GettingStartedPage() {
       />
 
       <div className="prose-invert">
-        <h2 className="text-lg font-semibold">What you&apos;ll learn</h2>
-        <ul className="mt-3 space-y-2 text-sm text-muted-foreground">
+        <h2 className="display-sm text-[var(--ink)]">What you&apos;ll learn</h2>
+        <ul className="mt-3 space-y-2 text-sm text-[var(--body)]">
           <li className="flex items-start gap-2">
-            <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-primary" />
+            <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--ink)]" />
             How to create your first endpoint
           </li>
           <li className="flex items-start gap-2">
-            <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-primary" />
+            <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--ink)]" />
             How to capture a webhook from any source
           </li>
           <li className="flex items-start gap-2">
-            <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-primary" />
+            <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--ink)]" />
             How to replay a webhook to your local server
           </li>
           <li className="flex items-start gap-2">
-            <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-primary" />
+            <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--ink)]" />
             How to mutate a payload before replaying
           </li>
         </ul>
       </div>
 
       <div className="mt-10">
-        <h2 className="text-lg font-semibold">Step-by-step</h2>
+        <h2 className="display-sm text-[var(--ink)]">Step-by-step</h2>
 
         <Steps>
           <Step number={1} title="Sign up and create an endpoint">
             <p>
-              Go to <a href="/auth/register" className="text-primary hover:underline">hookrelay.dev/register</a> and create an account.
+              Go to <a href="/auth/register" className="text-[var(--link)] hover:underline">hookrelay.dev/register</a> and create an account.
               Once signed in, you&apos;ll land on your dashboard.
             </p>
             <p className="mt-2">
@@ -74,10 +74,10 @@ export default function GettingStartedPage() {
             <p>
               Click on the event row to open the detail panel. You&apos;ll see:
             </p>
-            <ul className="mt-2 space-y-1 text-sm text-muted-foreground">
-              <li><strong className="text-foreground">Payload tab</strong> — the JSON body, editable</li>
-              <li><strong className="text-foreground">Headers tab</strong> — all HTTP headers from the request</li>
-              <li><strong className="text-foreground">Replays tab</strong> — history of all replays for this event</li>
+            <ul className="mt-2 space-y-1 text-sm text-[var(--body)]">
+              <li><strong className="text-[var(--ink)]">Payload tab</strong> — the JSON body, editable</li>
+              <li><strong className="text-[var(--ink)]">Headers tab</strong> — all HTTP headers from the request</li>
+              <li><strong className="text-[var(--ink)]">Replays tab</strong> — history of all replays for this event</li>
             </ul>
           </Step>
 
@@ -120,16 +120,16 @@ export default function GettingStartedPage() {
         </Steps>
       </div>
 
-      <div className="mt-10 rounded-lg border border-primary/20 bg-primary/5 p-6">
+      <div className="mt-10 rounded-lg border border-[var(--hairline)] bg-[var(--canvas)] shadow-level-2 p-6">
         <h3 className="font-semibold">What&apos;s next?</h3>
-        <p className="mt-2 text-sm text-muted-foreground">
+        <p className="mt-2 text-sm text-[var(--body)]">
           Now that you&apos;ve captured and replayed your first webhook, explore the core concepts
           to understand how endpoints, events, and scenarios work together.
         </p>
         <div className="mt-4 flex gap-3">
           <a
             href="/docs/core-concepts"
-            className="inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline"
+            className="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--link)] hover:underline"
           >
             Core Concepts →
           </a>

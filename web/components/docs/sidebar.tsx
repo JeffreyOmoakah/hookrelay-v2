@@ -96,25 +96,18 @@ export function DocsSidebar({ className }: DocsSidebarProps) {
 
         return (
           <div key={section.title}>
-            {/* Section header */}
             <div className="mb-2 flex items-center gap-2 px-3">
               <SectionIcon
                 className={cn(
                   "h-3.5 w-3.5",
-                  isActiveSection ? "text-primary" : "text-muted-foreground/50"
+                  isActiveSection ? "text-[var(--ink)]" : "text-[var(--mute)]"
                 )}
               />
-              <h3
-                className={cn(
-                  "text-[11px] font-bold uppercase tracking-wider",
-                  isActiveSection ? "text-foreground" : "text-muted-foreground/60"
-                )}
-              >
+              <h3 className="caption-mono uppercase text-[var(--mute)]">
                 {section.title}
               </h3>
             </div>
 
-            {/* Section items */}
             <div className="space-y-0.5">
               {section.items.map((item) => {
                 const isActive = pathname === item.href
@@ -123,17 +116,17 @@ export function DocsSidebar({ className }: DocsSidebarProps) {
                     key={item.href}
                     href={item.href}
                     className={cn(
-                      "group flex items-center gap-2 rounded-md px-3 py-1.5 text-sm transition-all duration-150",
+                      "group flex items-center gap-2 rounded-md px-3 py-1.5 text-body-sm transition-all duration-150",
                       isActive
-                        ? "bg-primary/5 text-foreground font-medium"
-                        : "text-muted-foreground hover:bg-[#1a1a1a] hover:text-foreground"
+                        ? "bg-[var(--canvas-soft)] text-[var(--ink)] font-medium"
+                        : "text-[var(--body)] hover:bg-[var(--canvas-soft)] hover:text-[var(--ink)]"
                     )}
                   >
                     {isActive && (
-                      <div className="h-1.5 w-1.5 rounded-full bg-primary shrink-0" />
+                      <div className="h-1.5 w-1.5 rounded-full bg-[var(--ink)] shrink-0" />
                     )}
                     {!isActive && (
-                      <ChevronRight className="h-3 w-3 text-muted-foreground/30 group-hover:text-muted-foreground/60 shrink-0" />
+                      <ChevronRight className="h-3 w-3 text-[var(--hairline)] group-hover:text-[var(--mute)] shrink-0" />
                     )}
                     <span>{item.title}</span>
                   </Link>

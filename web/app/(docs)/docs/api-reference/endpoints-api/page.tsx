@@ -64,7 +64,7 @@ export default function EndpointsAPIPage() {
       />
 
       <div className="mt-8">
-        <h2 className="text-lg font-semibold">Example: Create and use an endpoint</h2>
+        <h2 className="display-sm text-[var(--ink)]">Example: Create and use an endpoint</h2>
         <CodeBlock
           code={`# Create endpoint
 curl -X POST https://hookrelay.dev/api/v1/endpoints \\

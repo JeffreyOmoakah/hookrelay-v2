@@ -30,14 +30,12 @@ export function ScenarioList({ endpointId }: ScenarioListProps) {
   const [loading, setLoading] = useState(true)
   const [collapsed, setCollapsed] = useState(false)
 
-  // Run single
   const [runTargetUrl, setRunTargetUrl] = useState("")
   const [runUrlError, setRunUrlError] = useState("")
   const [runDialogId, setRunDialogId] = useState<string | null>(null)
   const [running, setRunning] = useState(false)
   const [runResult, setRunResult] = useState<ScenarioRunResult | null>(null)
 
-  // Run all
   const [runAllOpen, setRunAllOpen] = useState(false)
   const [runAllTargetUrl, setRunAllTargetUrl] = useState("")
   const [runAllUrlError, setRunAllUrlError] = useState("")
@@ -49,7 +47,6 @@ export function ScenarioList({ endpointId }: ScenarioListProps) {
       const data = await scenariosApi.list(endpointId)
       setScenariosList(data ?? [])
     } catch {
-      // handled by api.ts
     } finally {
       setLoading(false)
     }
@@ -69,7 +66,6 @@ export function ScenarioList({ endpointId }: ScenarioListProps) {
       })
       setRunResult(result)
     } catch {
-      // handled by api.ts
     } finally {
       setRunning(false)
     }
@@ -85,7 +81,6 @@ export function ScenarioList({ endpointId }: ScenarioListProps) {
       })
       setBulkResult(result)
     } catch {
-      // handled by api.ts
     } finally {
       setRunningAll(false)
     }
@@ -97,18 +92,16 @@ export function ScenarioList({ endpointId }: ScenarioListProps) {
       await scenariosApi.delete(id)
       await fetchScenarios()
     } catch {
-      // handled by api.ts
     }
   }
 
   if (loading) return null
 
   return (
-    <div className="border-t border-border">
-      {/* Header */}
+    <div className="border-t border-[var(--hairline)]">
       <button
         onClick={() => setCollapsed(!collapsed)}
-        className="flex w-full items-center gap-2 px-4 py-2.5 text-xs font-medium uppercase tracking-wider text-muted-foreground hover:text-foreground transition-colors"
+        className="flex w-full items-center gap-2 px-4 py-2.5 text-xs font-medium uppercase tracking-wider text-[var(--body)] hover:text-[var(--ink)] transition-colors"
       >
         {collapsed ? (
           <ChevronRight className="h-3.5 w-3.5" />
@@ -121,12 +114,11 @@ export function ScenarioList({ endpointId }: ScenarioListProps) {
       {!collapsed && (
         <div className="px-4 pb-3">
           {scenariosList.length === 0 ? (
-            <p className="py-3 text-center text-xs text-muted-foreground">
+            <p className="py-3 text-center text-xs text-[var(--body)]">
               No scenarios saved yet.
             </p>
           ) : (
             <>
-              {/* Run All button */}
               <div className="mb-2">
                 <Button
                   variant="ghost"
@@ -142,15 +134,14 @@ export function ScenarioList({ endpointId }: ScenarioListProps) {
                 </Button>
               </div>
 
-              {/* Scenario rows */}
               <div className="space-y-1">
                 {scenariosList.map((sc) => (
                   <div
                     key={sc.id}
-                    className="flex items-center gap-2 rounded-md px-2 py-1.5 text-sm hover:bg-secondary/50"
+                    className="flex items-center gap-2 rounded-md px-2 py-1.5 text-sm hover:bg-[var(--canvas-soft)]"
                   >
-                    <FlaskConical className="h-3.5 w-3.5 text-muted-foreground" />
-                    <span className="flex-1 truncate text-xs">
+                    <FlaskConical className="h-3.5 w-3.5 text-[var(--body)]" />
+                    <span className="flex-1 truncate text-xs text-[var(--ink)]">
                       {sc.name}
                     </span>
                     <Button
@@ -167,7 +158,7 @@ export function ScenarioList({ endpointId }: ScenarioListProps) {
                     <Button
                       variant="ghost"
                       size="sm"
-                      className="h-6 w-6 p-0 text-muted-foreground hover:text-destructive"
+                      className="h-6 w-6 p-0 text-[var(--body)] hover:text-[var(--error)]"
                       onClick={() => onDelete(sc.id)}
                     >
                       <Trash2 className="h-3 w-3" />
@@ -180,7 +171,6 @@ export function ScenarioList({ endpointId }: ScenarioListProps) {
         </div>
       )}
 
-      {/* Run single dialog */}
       <Dialog
         open={runDialogId !== null}
         onOpenChange={(open) => {
@@ -211,7 +201,7 @@ export function ScenarioList({ endpointId }: ScenarioListProps) {
                 }}
               />
               {runUrlError && (
-                <p className="text-xs text-red-400">{runUrlError}</p>
+                <p className="text-xs text-[var(--error)]">{runUrlError}</p>
               )}
             </div>
             <Button
@@ -223,16 +213,16 @@ export function ScenarioList({ endpointId }: ScenarioListProps) {
               {running ? "Running..." : "Run"}
             </Button>
             {runResult && (
-              <div className="rounded-md border border-border bg-secondary/30 px-3 py-2 text-xs">
+              <div className="rounded-md border border-[var(--hairline)] bg-[var(--canvas-soft)] px-3 py-2 text-xs">
                 <div className="flex items-center gap-2">
                   <StatusBadge
                     status={runResult.passed ? "success" : "failed"}
                   />
-                  <span className="font-mono">{runResult.status_code}</span>
-                  <span>{runResult.duration_ms}ms</span>
+                  <span className="font-mono text-[var(--ink)]">{runResult.status_code}</span>
+                  <span className="text-[var(--body)]">{runResult.duration_ms}ms</span>
                 </div>
                 {runResult.error && (
-                  <p className="mt-1 text-destructive">{runResult.error}</p>
+                  <p className="mt-1 text-[var(--error)]">{runResult.error}</p>
                 )}
               </div>
             )}
@@ -240,7 +230,6 @@ export function ScenarioList({ endpointId }: ScenarioListProps) {
         </DialogContent>
       </Dialog>
 
-      {/* Run All dialog */}
       <Dialog open={runAllOpen} onOpenChange={setRunAllOpen}>
         <DialogContent>
           <DialogHeader>
@@ -266,7 +255,7 @@ export function ScenarioList({ endpointId }: ScenarioListProps) {
                 }}
               />
               {runAllUrlError && (
-                <p className="text-xs text-red-400">{runAllUrlError}</p>
+                <p className="text-xs text-[var(--error)]">{runAllUrlError}</p>
               )}
             </div>
             <Button
@@ -279,7 +268,7 @@ export function ScenarioList({ endpointId }: ScenarioListProps) {
             </Button>
             {bulkResult && (
               <div className="space-y-2">
-                <div className="rounded-md border border-border bg-secondary/30 px-3 py-2 text-xs font-medium">
+                <div className="rounded-md border border-[var(--hairline)] bg-[var(--canvas-soft)] px-3 py-2 text-xs font-medium text-[var(--ink)]">
                   {bulkResult.summary.passed}/{bulkResult.summary.total} passed
                 </div>
                 {bulkResult.results.map((r) => (
@@ -290,9 +279,9 @@ export function ScenarioList({ endpointId }: ScenarioListProps) {
                     <StatusBadge
                       status={r.passed ? "success" : "failed"}
                     />
-                    <span className="flex-1 truncate">{r.name}</span>
-                    <span className="font-mono">{r.status_code}</span>
-                    <span className="text-muted-foreground">
+                    <span className="flex-1 truncate text-[var(--ink)]">{r.name}</span>
+                    <span className="font-mono text-[var(--ink)]">{r.status_code}</span>
+                    <span className="text-[var(--body)]">
                       {r.duration_ms}ms
                     </span>
                   </div>
@@ -305,8 +294,6 @@ export function ScenarioList({ endpointId }: ScenarioListProps) {
     </div>
   )
 }
-
-/* ─── Save as Scenario Dialog ─── */
 
 interface SaveScenarioDialogProps {
   open: boolean
@@ -378,7 +365,7 @@ export function SaveScenarioDialog({
               onChange={(e) => setDescription(e.target.value)}
             />
           </div>
-          {error && <p className="text-xs text-destructive">{error}</p>}
+          {error && <p className="text-xs text-[var(--error)]">{error}</p>}
           <div className="flex justify-end gap-2">
             <Button
               type="button"

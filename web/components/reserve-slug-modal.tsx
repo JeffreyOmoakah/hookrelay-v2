@@ -36,43 +36,36 @@ export function ReserveSlugModal({
 
   return (
     <>
-      {/* Backdrop */}
       <div
-        className="fixed inset-0 z-40 bg-black/60 backdrop-blur-sm"
+        className="fixed inset-0 z-40 bg-black/20 backdrop-blur-sm"
         onClick={onClose}
       />
 
-      {/* Modal */}
       <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-        <div className="relative w-full max-w-md rounded-lg border border-border bg-card shadow-2xl">
-          {/* Background effects */}
-          <div className="absolute inset-0 bg-noise opacity-[0.015] pointer-events-none rounded-lg" />
-
-          {/* Header */}
-          <div className="relative flex items-center justify-between border-b border-border/50 px-6 py-4">
+        <div className="relative w-full max-w-md rounded-lg bg-[var(--canvas)] shadow-level-5">
+          <div className="relative flex items-center justify-between border-b border-[var(--hairline)] px-6 py-4">
             <div>
-              <h2 className="text-lg font-semibold text-foreground">
+              <h2 className="text-lg font-semibold text-[var(--ink)]">
                 Reserve Custom Slug
               </h2>
-              <p className="mt-0.5 text-xs text-muted-foreground">
+              <p className="mt-0.5 text-xs text-[var(--body)]">
                 Paid plan required
               </p>
             </div>
             <button
               onClick={onClose}
-              className="flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground hover:text-foreground hover:bg-[#1a1a1a] transition-colors"
+              className="flex h-7 w-7 items-center justify-center rounded-md text-[var(--body)] hover:text-[var(--ink)] hover:bg-[var(--canvas-soft)] transition-colors"
             >
               <X className="h-4 w-4" />
             </button>
           </div>
 
-          {/* Content */}
           <form onSubmit={handleSubmit} className="relative p-6">
             <div className="space-y-4">
               <div>
                 <label
                   htmlFor="slug"
-                  className="block text-sm font-medium text-foreground mb-2"
+                  className="block text-sm font-medium text-[var(--ink)] mb-2"
                 >
                   Custom Slug
                 </label>
@@ -84,39 +77,38 @@ export function ReserveSlugModal({
                     onChange={(e) => setSlug(e.target.value.toLowerCase())}
                     placeholder="my-app"
                     className={cn(
-                      "w-full rounded-md border bg-[#0a0a0a] px-4 py-2.5 font-mono text-sm text-foreground placeholder:text-muted-foreground/50 focus:outline-none focus:ring-2 transition-all",
+                      "w-full rounded-md border bg-[var(--canvas-soft)] px-4 py-2.5 font-mono text-sm text-[var(--ink)] placeholder:text-[var(--mute)] focus:outline-none focus:ring-2 transition-all",
                       !isValidSlug
-                        ? "border-red-500/50 focus:ring-red-500/20"
-                        : "border-border focus:border-amber-500/50 focus:ring-amber-500/20"
+                        ? "border-[var(--error)] focus:ring-[var(--error-soft)]"
+                        : "border-[var(--hairline)] focus:border-[var(--link)] focus:ring-[var(--link-bg-soft)]"
                     )}
                     disabled={loading}
                   />
-                  <div className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground/50 font-mono">
+                  <div className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-[var(--mute)] font-mono">
                     {TUNNEL_HOST}/t/
                   </div>
                 </div>
                 {!isValidSlug && (
-                  <p className="mt-1.5 text-xs text-red-400">
+                  <p className="mt-1.5 text-xs text-[var(--error)]">
                     Only lowercase letters, numbers, and hyphens
                   </p>
                 )}
               </div>
 
               {error && (
-                <div className="flex items-start gap-2 rounded-md border border-red-500/20 bg-red-500/10 px-3 py-2.5">
-                  <AlertTriangle className="h-4 w-4 text-red-400 shrink-0 mt-0.5" />
-                  <p className="text-xs text-red-400">{error}</p>
+                <div className="flex items-start gap-2 rounded-md bg-[var(--error-soft)] px-3 py-2.5">
+                  <AlertTriangle className="h-4 w-4 text-[var(--error-deep)] shrink-0 mt-0.5" />
+                  <p className="text-xs text-[var(--error-deep)]">{error}</p>
                 </div>
               )}
 
-              <div className="rounded-md border border-amber-500/20 bg-amber-500/5 px-3 py-2.5">
-                <p className="text-xs text-amber-400/80">
+              <div className="rounded-md bg-[var(--warning-soft)] px-3 py-2.5">
+                <p className="text-xs text-[var(--warning-deep)]">
                   Custom slugs persist across disconnects and are reserved exclusively for your account.
                 </p>
               </div>
             </div>
 
-            {/* Actions */}
             <div className="mt-6 flex items-center justify-end gap-3">
               <Button
                 type="button"

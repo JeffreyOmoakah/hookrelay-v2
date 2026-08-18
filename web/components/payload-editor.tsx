@@ -7,16 +7,16 @@ import { EditorView } from "@codemirror/view"
 const darkTheme = EditorView.theme(
   {
     "&": {
-      backgroundColor: "#0a0a0a",
+      backgroundColor: "#1a1a1a",
       color: "#fafafa",
       fontSize: "13px",
     },
     ".cm-content": {
-      caretColor: "#22c55e",
+      caretColor: "#0070f3",
       fontFamily: "var(--font-mono), monospace",
     },
     ".cm-gutters": {
-      backgroundColor: "#0a0a0a",
+      backgroundColor: "#1a1a1a",
       color: "#52525b",
       border: "none",
     },
@@ -27,10 +27,10 @@ const darkTheme = EditorView.theme(
       backgroundColor: "#1f1f1f40",
     },
     "&.cm-focused .cm-cursor": {
-      borderLeftColor: "#22c55e",
+      borderLeftColor: "#0070f3",
     },
     "&.cm-focused .cm-selectionBackground, .cm-selectionBackground": {
-      backgroundColor: "#22c55e20",
+      backgroundColor: "#0070f320",
     },
   },
   { dark: true }

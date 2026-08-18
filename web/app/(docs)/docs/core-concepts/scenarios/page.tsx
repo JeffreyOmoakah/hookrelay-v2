@@ -10,34 +10,34 @@ export default function ScenariosPage() {
       />
 
       <div className="mt-6">
-        <h2 className="text-lg font-semibold">What is a scenario?</h2>
-        <p className="mt-2 text-sm text-muted-foreground leading-relaxed">
+        <h2 className="display-sm text-[var(--ink)]">What is a scenario?</h2>
+        <p className="mt-2 text-sm text-[var(--body)] leading-relaxed">
           A scenario is a named test case that bundles:
         </p>
-        <ul className="mt-3 space-y-2 text-sm text-muted-foreground">
+        <ul className="mt-3 space-y-2 text-sm text-[var(--body)]">
           <li className="flex items-start gap-2">
-            <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-primary" />
+            <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--ink)]" />
             A name and optional description
           </li>
           <li className="flex items-start gap-2">
-            <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-primary" />
+            <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--ink)]" />
             A JSON payload
           </li>
           <li className="flex items-start gap-2">
-            <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-primary" />
+            <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--ink)]" />
             Optional custom headers
           </li>
         </ul>
-        <p className="mt-3 text-sm text-muted-foreground leading-relaxed">
+        <p className="mt-3 text-sm text-[var(--body)] leading-relaxed">
           Scenarios are tied to a specific endpoint. You can run them individually against any target URL,
           or run all scenarios for an endpoint in bulk from CI.
         </p>
       </div>
 
       <div className="mt-8">
-        <h2 className="text-lg font-semibold">Creating scenarios</h2>
+        <h2 className="display-sm text-[var(--ink)]">Creating scenarios</h2>
         <h3 className="mt-4 text-sm font-semibold">From the dashboard</h3>
-        <p className="mt-2 text-sm text-muted-foreground leading-relaxed">
+        <p className="mt-2 text-sm text-[var(--body)] leading-relaxed">
           After mutating a payload in the event detail view, click &quot;Save as scenario&quot;.
           Give it a name and description, and it&apos;s saved to the endpoint&apos;s scenario list.
         </p>
@@ -62,7 +62,7 @@ export default function ScenariosPage() {
       </div>
 
       <div className="mt-8">
-        <h2 className="text-lg font-semibold">Running scenarios</h2>
+        <h2 className="display-sm text-[var(--ink)]">Running scenarios</h2>
         <h3 className="mt-4 text-sm font-semibold">Run a single scenario</h3>
         <CodeBlock
           code={`curl -X POST https://hookrelay.dev/api/v1/scenarios/{id}/run \\
@@ -73,7 +73,7 @@ export default function ScenariosPage() {
         />
 
         <h3 className="mt-4 text-sm font-semibold">Run all scenarios (bulk)</h3>
-        <p className="mt-2 text-sm text-muted-foreground leading-relaxed">
+        <p className="mt-2 text-sm text-[var(--body)] leading-relaxed">
           This is the primary CI integration point. It runs all scenarios for an endpoint
           and returns structured results:
         </p>
@@ -86,7 +86,7 @@ export default function ScenariosPage() {
         />
 
         <div className="mt-4">
-          <p className="text-sm text-muted-foreground">Response:</p>
+          <p className="text-sm text-[var(--body)]">Response:</p>
           <CodeBlock
             code={`{
   "run_id": "550e8400-e29b-41d4-a716-446655440000",
@@ -126,7 +126,7 @@ export default function ScenariosPage() {
       </div>
 
       <div className="mt-8">
-        <h2 className="text-lg font-semibold">Data model</h2>
+        <h2 className="display-sm text-[var(--ink)]">Data model</h2>
         <CodeBlock
           code={`CREATE TABLE scenarios (
     id          UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -142,9 +142,9 @@ export default function ScenariosPage() {
       </div>
 
       <div className="mt-8">
-        <h2 className="text-lg font-semibold">Pass/fail criteria</h2>
-        <p className="mt-2 text-sm text-muted-foreground leading-relaxed">
-          A scenario passes if the target URL returns a <strong className="text-foreground">2xx status code</strong> (200-299).
+        <h2 className="display-sm text-[var(--ink)]">Pass/fail criteria</h2>
+        <p className="mt-2 text-sm text-[var(--body)] leading-relaxed">
+          A scenario passes if the target URL returns a <strong className="text-[var(--ink)]">2xx status code</strong> (200-299).
           Any other status code, network error, or timeout counts as a failure.
         </p>
         <Callout type="info" title="Synchronous bulk run">

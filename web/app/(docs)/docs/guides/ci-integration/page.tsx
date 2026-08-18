@@ -12,8 +12,8 @@ export default function CIIntegrationPage() {
       />
 
       <div className="mt-6">
-        <h2 className="text-lg font-semibold">Overview</h2>
-        <p className="mt-2 text-sm text-muted-foreground leading-relaxed">
+        <h2 className="display-sm text-[var(--ink)]">Overview</h2>
+        <p className="mt-2 text-sm text-[var(--body)] leading-relaxed">
           HookRelay provides a bulk run API that lets you run all scenarios for an endpoint from CI.
           This is perfect for regression testing your webhook handlers — every time you deploy,
           you can verify that your application correctly handles all known webhook scenarios.
@@ -21,37 +21,37 @@ export default function CIIntegrationPage() {
       </div>
 
       <div className="mt-8">
-        <h2 className="text-lg font-semibold">How it works</h2>
-        <ol className="mt-3 space-y-3 text-sm text-muted-foreground">
+        <h2 className="display-sm text-[var(--ink)]">How it works</h2>
+        <ol className="mt-3 space-y-3 text-sm text-[var(--body)]">
           <li className="flex items-start gap-3">
-            <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-bold text-primary">1</span>
+            <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[var(--canvas-soft-2)] ring-1 ring-[var(--hairline)] text-[var(--ink)]">1</span>
             <div>
-              <strong className="text-foreground">Create scenarios</strong> — save mutated payloads as named test cases
+              <strong className="text-[var(--ink)]">Create scenarios</strong> — save mutated payloads as named test cases
             </div>
           </li>
           <li className="flex items-start gap-3">
-            <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-bold text-primary">2</span>
+            <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[var(--canvas-soft-2)] ring-1 ring-[var(--hairline)] text-[var(--ink)]">2</span>
             <div>
-              <strong className="text-foreground">Create an API key</strong> — generate a key in your HookRelay settings
+              <strong className="text-[var(--ink)]">Create an API key</strong> — generate a key in your HookRelay settings
             </div>
           </li>
           <li className="flex items-start gap-3">
-            <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-bold text-primary">3</span>
+            <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[var(--canvas-soft-2)] ring-1 ring-[var(--hairline)] text-[var(--ink)]">3</span>
             <div>
-              <strong className="text-foreground">Call the bulk run API</strong> — from your CI pipeline, POST to the run-all endpoint
+              <strong className="text-[var(--ink)]">Call the bulk run API</strong> — from your CI pipeline, POST to the run-all endpoint
             </div>
           </li>
           <li className="flex items-start gap-3">
-            <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-bold text-primary">4</span>
+            <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[var(--canvas-soft-2)] ring-1 ring-[var(--hairline)] text-[var(--ink)]">4</span>
             <div>
-              <strong className="text-foreground">Check results</strong> — the API returns structured pass/fail results for each scenario
+              <strong className="text-[var(--ink)]">Check results</strong> — the API returns structured pass/fail results for each scenario
             </div>
           </li>
         </ol>
       </div>
 
       <div className="mt-8">
-        <h2 className="text-lg font-semibold">The bulk run API</h2>
+        <h2 className="display-sm text-[var(--ink)]">The bulk run API</h2>
         <CodeBlock
           code={`curl -X POST https://hookrelay.dev/api/v1/endpoints/{endpoint_id}/run-all \\
   -H "Authorization: Bearer hr_live_YOUR_API_KEY" \\
@@ -61,7 +61,7 @@ export default function CIIntegrationPage() {
         />
 
         <div className="mt-4">
-          <p className="text-sm text-muted-foreground">Response:</p>
+          <p className="text-sm text-[var(--body)]">Response:</p>
           <CodeBlock
             code={`{
   "run_id": "550e8400-e29b-41d4-a716-446655440000",
@@ -97,9 +97,9 @@ export default function CIIntegrationPage() {
       </div>
 
       <div className="mt-8">
-        <h2 className="text-lg font-semibold">Pass/fail criteria</h2>
-        <p className="mt-2 text-sm text-muted-foreground leading-relaxed">
-          A scenario passes if the target URL returns a <strong className="text-foreground">2xx status code</strong> (200-299).
+        <h2 className="display-sm text-[var(--ink)]">Pass/fail criteria</h2>
+        <p className="mt-2 text-sm text-[var(--body)] leading-relaxed">
+          A scenario passes if the target URL returns a <strong className="text-[var(--ink)]">2xx status code</strong> (200-299).
           Any other status code, network error, or timeout counts as a failure.
         </p>
         <Callout type="info" title="Synchronous API">
@@ -109,36 +109,36 @@ export default function CIIntegrationPage() {
       </div>
 
       <div className="mt-8">
-        <h2 className="text-lg font-semibold">Using in CI</h2>
-        <p className="mt-2 text-sm text-muted-foreground leading-relaxed">
+        <h2 className="display-sm text-[var(--ink)]">Using in CI</h2>
+        <p className="mt-2 text-sm text-[var(--body)] leading-relaxed">
           Here&apos;s how to use the bulk run API in your CI pipeline. The key is to check the{" "}
-          <code className="rounded bg-secondary px-1.5 py-0.5 text-xs font-mono">summary.failed</code> field
+          <code className="rounded bg-[var(--canvas-soft-2)] px-1.5 py-0.5 text-xs font-mono">summary.failed</code> field
           and exit with a non-zero code if any scenarios failed.
         </p>
 
         <div className="mt-4">
           <Link
             href="/docs/guides/ci-integration/github-actions"
-            className="group flex items-center justify-between rounded-lg border border-border/50 bg-card/50 p-4 transition-all hover:border-primary/20"
+            className="group flex items-center justify-between rounded-lg border border-[var(--hairline)] bg-[var(--canvas)] p-4 transition-all hover:border-[var(--link)]/20"
           >
             <div>
-              <h3 className="text-sm font-semibold text-foreground group-hover:text-primary transition-colors">
+              <h3 className="text-sm font-semibold text-[var(--ink)] group-hover:text-[var(--link)] transition-colors">
                 GitHub Actions Guide →
               </h3>
-              <p className="mt-1 text-xs text-muted-foreground">
+              <p className="mt-1 text-xs text-[var(--body)]">
                 Complete example for GitHub Actions workflows
               </p>
             </div>
-            <ArrowRight className="h-4 w-4 text-muted-foreground/40 group-hover:text-primary transition-colors" />
+            <ArrowRight className="h-4 w-4 text-[var(--body)]/40 group-hover:text-[var(--link)] transition-colors" />
           </Link>
         </div>
       </div>
 
       <div className="mt-8">
-        <h2 className="text-lg font-semibold">API key authentication</h2>
-        <p className="mt-2 text-sm text-muted-foreground leading-relaxed">
+        <h2 className="display-sm text-[var(--ink)]">API key authentication</h2>
+        <p className="mt-2 text-sm text-[var(--body)] leading-relaxed">
           The bulk run API uses API key authentication (not session cookies). Create an API key in your
-          HookRelay settings and pass it in the <code className="rounded bg-secondary px-1.5 py-0.5 text-xs font-mono">Authorization</code> header.
+          HookRelay settings and pass it in the <code className="rounded bg-[var(--canvas-soft-2)] px-1.5 py-0.5 text-xs font-mono">Authorization</code> header.
         </p>
         <CodeBlock
           code={`Authorization: Bearer hr_live_YOUR_API_KEY`}

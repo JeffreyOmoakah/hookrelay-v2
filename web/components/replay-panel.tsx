@@ -38,8 +38,8 @@ export function ReplayPanel({ eventId, sseReplays }: ReplayPanelProps) {
   if (loading) {
     return (
       <div className="flex flex-col items-center justify-center py-12">
-        <div className="h-6 w-6 animate-spin rounded-full border-2 border-primary border-t-transparent" />
-        <p className="mt-3 text-sm text-muted-foreground">
+        <div className="h-6 w-6 animate-spin rounded-full border-2 border-[var(--ink)] border-t-transparent" />
+        <p className="mt-3 text-sm text-[var(--body)]">
           Loading replays...
         </p>
       </div>
@@ -49,13 +49,13 @@ export function ReplayPanel({ eventId, sseReplays }: ReplayPanelProps) {
   if (merged.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center py-12">
-        <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-border bg-card">
-          <span className="text-xl text-muted-foreground/40">↻</span>
+        <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-[var(--hairline)] bg-[var(--canvas)]">
+          <span className="text-xl text-[var(--mute)]/40">↻</span>
         </div>
-        <p className="mt-3 text-sm text-muted-foreground">
+        <p className="mt-3 text-sm text-[var(--body)]">
           No replays yet
         </p>
-        <p className="mt-1 text-xs text-muted-foreground/60">
+        <p className="mt-1 text-xs text-[var(--mute)]">
           Use the Payload tab to replay this event
         </p>
       </div>
@@ -67,12 +67,12 @@ export function ReplayPanel({ eventId, sseReplays }: ReplayPanelProps) {
       {merged.map((replay, i) => (
         <div
           key={replay.id}
-          className="animate-fade-in-up rounded-lg border border-border bg-card/50 p-3 transition-colors hover:border-[#2a2a2a]"
+          className="animate-fade-in-up rounded-lg border border-[var(--hairline)] bg-[var(--canvas)] p-3 transition-colors shadow-level-1 hover:border-[var(--hairline-strong)]"
           style={{ animationDelay: `${i * 40}ms` }}
         >
           <div className="flex items-center gap-3">
             <StatusBadge status={replay.status} />
-            <span className="flex-1 truncate font-mono text-xs text-muted-foreground">
+            <span className="flex-1 truncate font-mono text-xs text-[var(--body)]">
               {replay.target_url}
             </span>
           </div>
@@ -80,29 +80,29 @@ export function ReplayPanel({ eventId, sseReplays }: ReplayPanelProps) {
           <div className="mt-2 flex items-center gap-4 text-xs">
             {replay.status_code != null && (
               <span className="flex items-center gap-1.5">
-                <span className="text-muted-foreground/60">Status</span>
-                <span className="font-mono font-medium text-foreground">
+                <span className="text-[var(--mute)]">Status</span>
+                <span className="font-mono font-medium text-[var(--ink)]">
                   {replay.status_code}
                 </span>
               </span>
             )}
             {replay.duration_ms != null && (
               <span className="flex items-center gap-1.5">
-                <span className="text-muted-foreground/60">Duration</span>
-                <span className="font-mono font-medium text-foreground">
+                <span className="text-[var(--mute)]">Duration</span>
+                <span className="font-mono font-medium text-[var(--ink)]">
                   {replay.duration_ms}ms
                 </span>
               </span>
             )}
             {replay.error && (
               <span className="flex items-center gap-1.5">
-                <span className="text-muted-foreground/60">Error</span>
-                <span className="font-medium text-destructive">
+                <span className="text-[var(--mute)]">Error</span>
+                <span className="font-medium text-[var(--error)]">
                   {replay.error}
                 </span>
               </span>
             )}
-            <span className="ml-auto text-muted-foreground/50">
+            <span className="ml-auto text-[var(--mute)]">
               {new Date(replay.created_at).toLocaleTimeString()}
             </span>
           </div>

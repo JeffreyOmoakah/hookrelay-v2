@@ -24,11 +24,11 @@ interface APIEndpointProps {
 }
 
 const METHOD_STYLES = {
-  GET: "bg-blue-500/10 text-blue-400 border-blue-500/20",
-  POST: "bg-green-500/10 text-green-400 border-green-500/20",
-  PUT: "bg-orange-500/10 text-orange-400 border-orange-500/20",
-  DELETE: "bg-red-500/10 text-red-400 border-red-500/20",
-  PATCH: "bg-purple-500/10 text-purple-400 border-purple-500/20",
+  GET: "bg-[var(--link-bg-soft)] text-[var(--link)]",
+  POST: "bg-[var(--cyan-soft)] text-[var(--cyan-deep)]",
+  PUT: "bg-[var(--warning-soft)] text-[var(--warning-deep)]",
+  DELETE: "bg-[var(--error-soft)] text-[var(--error)]",
+  PATCH: "bg-[var(--violet-soft)] text-[var(--violet)]",
 }
 
 const AUTH_LABELS = {
@@ -38,9 +38,9 @@ const AUTH_LABELS = {
 }
 
 const AUTH_STYLES = {
-  session: "bg-cyan-500/10 text-cyan-400",
-  apikey: "bg-violet-500/10 text-violet-400",
-  public: "bg-zinc-500/10 text-zinc-400",
+  session: "bg-[var(--cyan-soft)] text-[var(--cyan-deep)]",
+  apikey: "bg-[var(--violet-soft)] text-[var(--violet)]",
+  public: "bg-[var(--canvas-soft-2)] text-[var(--mute)]",
 }
 
 export function APIEndpoint({
@@ -54,18 +54,17 @@ export function APIEndpoint({
   className,
 }: APIEndpointProps) {
   return (
-    <div className={cn("my-6 rounded-lg border border-border bg-card overflow-hidden", className)}>
-      {/* Header */}
-      <div className="flex items-center gap-3 border-b border-border/50 bg-[#0c0c0c] px-4 py-3">
+    <div className={cn("my-6 bg-[var(--canvas)] shadow-level-2 rounded-md overflow-hidden", className)}>
+      <div className="flex items-center gap-3 bg-[var(--ink)] px-4 py-3">
         <span
           className={cn(
-            "inline-flex items-center rounded border px-2 py-0.5 text-[11px] font-mono font-bold tracking-wide",
+            "inline-flex items-center rounded px-2 py-0.5 text-[11px] font-mono font-bold tracking-wide",
             METHOD_STYLES[method]
           )}
         >
           {method}
         </span>
-        <code className="flex-1 font-mono text-sm text-foreground">{path}</code>
+        <code className="code-text flex-1 text-white">{path}</code>
         {auth && (
           <span className={cn("rounded px-2 py-0.5 text-[10px] font-medium", AUTH_STYLES[auth])}>
             {AUTH_LABELS[auth]}
@@ -73,41 +72,39 @@ export function APIEndpoint({
         )}
       </div>
 
-      {/* Content */}
       <div className="p-4 space-y-4">
         {description && (
-          <p className="text-sm text-muted-foreground leading-relaxed">{description}</p>
+          <p className="text-body-sm text-[var(--body)] leading-relaxed">{description}</p>
         )}
 
-        {/* Parameters */}
         {parameters && parameters.length > 0 && (
           <div>
-            <h4 className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground/70">
+            <h4 className="mb-2 caption-mono uppercase text-[var(--mute)]">
               Parameters
             </h4>
-            <div className="rounded-md border border-border/50 overflow-hidden">
-              <table className="w-full text-sm">
+            <div className="rounded-md border border-[var(--hairline)] overflow-hidden">
+              <table className="w-full text-body-sm">
                 <thead>
-                  <tr className="border-b border-border/50 bg-[#0c0c0c]">
-                    <th className="px-3 py-2 text-left text-xs font-medium text-muted-foreground">Name</th>
-                    <th className="px-3 py-2 text-left text-xs font-medium text-muted-foreground">Type</th>
-                    <th className="px-3 py-2 text-left text-xs font-medium text-muted-foreground">Required</th>
-                    <th className="px-3 py-2 text-left text-xs font-medium text-muted-foreground">Description</th>
+                  <tr className="border-b border-[var(--hairline)] bg-[var(--canvas-soft)]">
+                    <th className="px-3 py-2 text-left text-body-sm font-medium text-[var(--body)]">Name</th>
+                    <th className="px-3 py-2 text-left text-body-sm font-medium text-[var(--body)]">Type</th>
+                    <th className="px-3 py-2 text-left text-body-sm font-medium text-[var(--body)]">Required</th>
+                    <th className="px-3 py-2 text-left text-body-sm font-medium text-[var(--body)]">Description</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-border/30">
+                <tbody className="divide-y divide-[var(--hairline)]">
                   {parameters.map((param) => (
                     <tr key={param.name}>
-                      <td className="px-3 py-2 font-mono text-xs text-foreground">{param.name}</td>
-                      <td className="px-3 py-2 text-xs text-muted-foreground">{param.type}</td>
-                      <td className="px-3 py-2 text-xs">
+                      <td className="px-3 py-2 font-mono text-body-sm text-[var(--ink)]">{param.name}</td>
+                      <td className="px-3 py-2 text-body-sm text-[var(--body)]">{param.type}</td>
+                      <td className="px-3 py-2 text-body-sm">
                         {param.required ? (
-                          <span className="text-red-400">Required</span>
+                          <span className="text-[var(--error)]">Required</span>
                         ) : (
-                          <span className="text-muted-foreground/60">Optional</span>
+                          <span className="text-[var(--mute)]">Optional</span>
                         )}
                       </td>
-                      <td className="px-3 py-2 text-xs text-muted-foreground">{param.description}</td>
+                      <td className="px-3 py-2 text-body-sm text-[var(--body)]">{param.description}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -116,10 +113,9 @@ export function APIEndpoint({
           </div>
         )}
 
-        {/* Request Body */}
         {requestBody && (
           <div>
-            <h4 className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground/70">
+            <h4 className="mb-2 caption-mono uppercase text-[var(--mute)]">
               Request Body
             </h4>
             <CodeBlock
@@ -129,10 +125,9 @@ export function APIEndpoint({
           </div>
         )}
 
-        {/* Response Body */}
         {responseBody && (
           <div>
-            <h4 className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground/70">
+            <h4 className="mb-2 caption-mono uppercase text-[var(--mute)]">
               Response
             </h4>
             <CodeBlock

@@ -10,41 +10,41 @@ export default function EventsPage() {
       />
 
       <div className="mt-6">
-        <h2 className="text-lg font-semibold">What is an event?</h2>
-        <p className="mt-2 text-sm text-muted-foreground leading-relaxed">
+        <h2 className="display-sm text-[var(--ink)]">What is an event?</h2>
+        <p className="mt-2 text-sm text-[var(--body)] leading-relaxed">
           An event is a single captured webhook. When an HTTP request hits your endpoint URL,
           HookRelay stores the complete request as an event in PostgreSQL. This includes:
         </p>
-        <ul className="mt-3 space-y-2 text-sm text-muted-foreground">
+        <ul className="mt-3 space-y-2 text-sm text-[var(--body)]">
           <li className="flex items-start gap-2">
-            <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-primary" />
+            <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--ink)]" />
             HTTP method (POST, GET, PUT, DELETE, PATCH)
           </li>
           <li className="flex items-start gap-2">
-            <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-primary" />
+            <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--ink)]" />
             All HTTP headers (stored as JSONB)
           </li>
           <li className="flex items-start gap-2">
-            <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-primary" />
+            <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--ink)]" />
             Parsed JSON body (if Content-Type is application/json)
           </li>
           <li className="flex items-start gap-2">
-            <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-primary" />
+            <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--ink)]" />
             Raw body (always stored verbatim, regardless of content type)
           </li>
           <li className="flex items-start gap-2">
-            <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-primary" />
+            <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--ink)]" />
             Source IP address
           </li>
           <li className="flex items-start gap-2">
-            <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-primary" />
+            <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--ink)]" />
             Timestamp when received
           </li>
         </ul>
       </div>
 
       <div className="mt-8">
-        <h2 className="text-lg font-semibold">Data model</h2>
+        <h2 className="display-sm text-[var(--ink)]">Data model</h2>
         <CodeBlock
           code={`CREATE TABLE events (
     id          UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -58,55 +58,55 @@ export default function EventsPage() {
 );`}
           language="sql"
         />
-        <div className="mt-4 overflow-hidden rounded-lg border border-border/50">
+        <div className="mt-4 overflow-hidden rounded-lg border border-[var(--hairline)]">
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b border-border/50 bg-[#0c0c0c]">
-                <th className="px-4 py-2 text-left text-xs font-medium text-muted-foreground">Field</th>
-                <th className="px-4 py-2 text-left text-xs font-medium text-muted-foreground">Type</th>
-                <th className="px-4 py-2 text-left text-xs font-medium text-muted-foreground">Description</th>
+              <tr className="border-b border-[var(--hairline)] bg-[var(--canvas-soft)]">
+                <th className="px-4 py-2 text-left text-xs font-medium text-[var(--body)]">Field</th>
+                <th className="px-4 py-2 text-left text-xs font-medium text-[var(--body)]">Type</th>
+                <th className="px-4 py-2 text-left text-xs font-medium text-[var(--body)]">Description</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-border/30">
+            <tbody className="divide-y divide-[var(--hairline)]">
               <tr>
-                <td className="px-4 py-2 font-mono text-xs text-foreground">id</td>
-                <td className="px-4 py-2 text-xs text-muted-foreground">UUID</td>
-                <td className="px-4 py-2 text-xs text-muted-foreground">Unique identifier</td>
+                <td className="px-4 py-2 font-mono text-xs text-[var(--ink)]">id</td>
+                <td className="px-4 py-2 text-xs text-[var(--body)]">UUID</td>
+                <td className="px-4 py-2 text-xs text-[var(--body)]">Unique identifier</td>
               </tr>
               <tr>
-                <td className="px-4 py-2 font-mono text-xs text-foreground">endpoint_id</td>
-                <td className="px-4 py-2 text-xs text-muted-foreground">UUID</td>
-                <td className="px-4 py-2 text-xs text-muted-foreground">Which endpoint received this event</td>
+                <td className="px-4 py-2 font-mono text-xs text-[var(--ink)]">endpoint_id</td>
+                <td className="px-4 py-2 text-xs text-[var(--body)]">UUID</td>
+                <td className="px-4 py-2 text-xs text-[var(--body)]">Which endpoint received this event</td>
               </tr>
               <tr>
-                <td className="px-4 py-2 font-mono text-xs text-foreground">method</td>
-                <td className="px-4 py-2 text-xs text-muted-foreground">TEXT</td>
-                <td className="px-4 py-2 text-xs text-muted-foreground">HTTP method</td>
+                <td className="px-4 py-2 font-mono text-xs text-[var(--ink)]">method</td>
+                <td className="px-4 py-2 text-xs text-[var(--body)]">TEXT</td>
+                <td className="px-4 py-2 text-xs text-[var(--body)]">HTTP method</td>
               </tr>
               <tr>
-                <td className="px-4 py-2 font-mono text-xs text-foreground">headers</td>
-                <td className="px-4 py-2 text-xs text-muted-foreground">JSONB</td>
-                <td className="px-4 py-2 text-xs text-muted-foreground">All HTTP headers as JSON object</td>
+                <td className="px-4 py-2 font-mono text-xs text-[var(--ink)]">headers</td>
+                <td className="px-4 py-2 text-xs text-[var(--body)]">JSONB</td>
+                <td className="px-4 py-2 text-xs text-[var(--body)]">All HTTP headers as JSON object</td>
               </tr>
               <tr>
-                <td className="px-4 py-2 font-mono text-xs text-foreground">body</td>
-                <td className="px-4 py-2 text-xs text-muted-foreground">JSONB</td>
-                <td className="px-4 py-2 text-xs text-muted-foreground">Parsed JSON body (null if not valid JSON)</td>
+                <td className="px-4 py-2 font-mono text-xs text-[var(--ink)]">body</td>
+                <td className="px-4 py-2 text-xs text-[var(--body)]">JSONB</td>
+                <td className="px-4 py-2 text-xs text-[var(--body)]">Parsed JSON body (null if not valid JSON)</td>
               </tr>
               <tr>
-                <td className="px-4 py-2 font-mono text-xs text-foreground">raw_body</td>
-                <td className="px-4 py-2 text-xs text-muted-foreground">TEXT</td>
-                <td className="px-4 py-2 text-xs text-muted-foreground">Raw body string, always stored verbatim</td>
+                <td className="px-4 py-2 font-mono text-xs text-[var(--ink)]">raw_body</td>
+                <td className="px-4 py-2 text-xs text-[var(--body)]">TEXT</td>
+                <td className="px-4 py-2 text-xs text-[var(--body)]">Raw body string, always stored verbatim</td>
               </tr>
               <tr>
-                <td className="px-4 py-2 font-mono text-xs text-foreground">source_ip</td>
-                <td className="px-4 py-2 text-xs text-muted-foreground">TEXT</td>
-                <td className="px-4 py-2 text-xs text-muted-foreground">IP address of the sender</td>
+                <td className="px-4 py-2 font-mono text-xs text-[var(--ink)]">source_ip</td>
+                <td className="px-4 py-2 text-xs text-[var(--body)]">TEXT</td>
+                <td className="px-4 py-2 text-xs text-[var(--body)]">IP address of the sender</td>
               </tr>
               <tr>
-                <td className="px-4 py-2 font-mono text-xs text-foreground">received_at</td>
-                <td className="px-4 py-2 text-xs text-muted-foreground">TIMESTAMPTZ</td>
-                <td className="px-4 py-2 text-xs text-muted-foreground">When the webhook was received</td>
+                <td className="px-4 py-2 font-mono text-xs text-[var(--ink)]">received_at</td>
+                <td className="px-4 py-2 text-xs text-[var(--body)]">TIMESTAMPTZ</td>
+                <td className="px-4 py-2 text-xs text-[var(--body)]">When the webhook was received</td>
               </tr>
             </tbody>
           </table>
@@ -114,31 +114,31 @@ export default function EventsPage() {
       </div>
 
       <div className="mt-8">
-        <h2 className="text-lg font-semibold">Live streaming</h2>
-        <p className="mt-2 text-sm text-muted-foreground leading-relaxed">
+        <h2 className="display-sm text-[var(--ink)]">Live streaming</h2>
+        <p className="mt-2 text-sm text-[var(--body)] leading-relaxed">
           Events are streamed to your dashboard in real-time via Server-Sent Events (SSE).
           When you have the endpoint view open, new events appear at the top of the list
           with a subtle slide-in animation.
         </p>
-        <p className="mt-3 text-sm text-muted-foreground leading-relaxed">
+        <p className="mt-3 text-sm text-[var(--body)] leading-relaxed">
           The SSE connection sends two types of events:
         </p>
-        <div className="mt-3 overflow-hidden rounded-lg border border-border/50">
+        <div className="mt-3 overflow-hidden rounded-lg border border-[var(--hairline)]">
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b border-border/50 bg-[#0c0c0c]">
-                <th className="px-4 py-2 text-left text-xs font-medium text-muted-foreground">Event</th>
-                <th className="px-4 py-2 text-left text-xs font-medium text-muted-foreground">Description</th>
+              <tr className="border-b border-[var(--hairline)] bg-[var(--canvas-soft)]">
+                <th className="px-4 py-2 text-left text-xs font-medium text-[var(--body)]">Event</th>
+                <th className="px-4 py-2 text-left text-xs font-medium text-[var(--body)]">Description</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-border/30">
+            <tbody className="divide-y divide-[var(--hairline)]">
               <tr>
-                <td className="px-4 py-2 font-mono text-xs text-foreground">webhook.captured</td>
-                <td className="px-4 py-2 text-xs text-muted-foreground">A new webhook was captured</td>
+                <td className="px-4 py-2 font-mono text-xs text-[var(--ink)]">webhook.captured</td>
+                <td className="px-4 py-2 text-xs text-[var(--body)]">A new webhook was captured</td>
               </tr>
               <tr>
-                <td className="px-4 py-2 font-mono text-xs text-foreground">replay.completed</td>
-                <td className="px-4 py-2 text-xs text-muted-foreground">A replay finished (with status code and duration)</td>
+                <td className="px-4 py-2 font-mono text-xs text-[var(--ink)]">replay.completed</td>
+                <td className="px-4 py-2 text-xs text-[var(--body)]">A replay finished (with status code and duration)</td>
               </tr>
             </tbody>
           </table>
@@ -146,30 +146,30 @@ export default function EventsPage() {
       </div>
 
       <div className="mt-8">
-        <h2 className="text-lg font-semibold">Retention</h2>
-        <p className="mt-2 text-sm text-muted-foreground leading-relaxed">
+        <h2 className="display-sm text-[var(--ink)]">Retention</h2>
+        <p className="mt-2 text-sm text-[var(--body)] leading-relaxed">
           Events are retained based on your plan. After the retention period, events are automatically deleted:
         </p>
-        <div className="mt-3 overflow-hidden rounded-lg border border-border/50">
+        <div className="mt-3 overflow-hidden rounded-lg border border-[var(--hairline)]">
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b border-border/50 bg-[#0c0c0c]">
-                <th className="px-4 py-2 text-left text-xs font-medium text-muted-foreground">Plan</th>
-                <th className="px-4 py-2 text-left text-xs font-medium text-muted-foreground">Retention</th>
+              <tr className="border-b border-[var(--hairline)] bg-[var(--canvas-soft)]">
+                <th className="px-4 py-2 text-left text-xs font-medium text-[var(--body)]">Plan</th>
+                <th className="px-4 py-2 text-left text-xs font-medium text-[var(--body)]">Retention</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-border/30">
+            <tbody className="divide-y divide-[var(--hairline)]">
               <tr>
-                <td className="px-4 py-2 text-xs text-foreground">Free</td>
-                <td className="px-4 py-2 text-xs text-muted-foreground">7 days</td>
+                <td className="px-4 py-2 text-xs text-[var(--ink)]">Free</td>
+                <td className="px-4 py-2 text-xs text-[var(--body)]">7 days</td>
               </tr>
               <tr>
-                <td className="px-4 py-2 text-xs text-foreground">Builder</td>
-                <td className="px-4 py-2 text-xs text-muted-foreground">30 days</td>
+                <td className="px-4 py-2 text-xs text-[var(--ink)]">Builder</td>
+                <td className="px-4 py-2 text-xs text-[var(--body)]">30 days</td>
               </tr>
               <tr>
-                <td className="px-4 py-2 text-xs text-foreground">Team</td>
-                <td className="px-4 py-2 text-xs text-muted-foreground">90 days</td>
+                <td className="px-4 py-2 text-xs text-[var(--ink)]">Team</td>
+                <td className="px-4 py-2 text-xs text-[var(--body)]">90 days</td>
               </tr>
             </tbody>
           </table>

@@ -33,13 +33,11 @@ export default function APIKeysPage() {
   const [keys, setKeys] = useState<APIKeyListItem[]>([])
   const [loading, setLoading] = useState(true)
 
-  // Create dialog
   const [createOpen, setCreateOpen] = useState(false)
   const [newName, setNewName] = useState("")
   const [creating, setCreating] = useState(false)
   const [error, setError] = useState("")
 
-  // Raw key display dialog
   const [rawKey, setRawKey] = useState<string | null>(null)
 
   const fetchKeys = useCallback(async () => {
@@ -47,7 +45,6 @@ export default function APIKeysPage() {
       const data = await apiKeysApi.list()
       setKeys(data ?? [])
     } catch {
-      // handled by api.ts
     } finally {
       setLoading(false)
     }
@@ -80,17 +77,15 @@ export default function APIKeysPage() {
       await apiKeysApi.revoke(id)
       await fetchKeys()
     } catch {
-      // handled by api.ts
     }
   }
 
   return (
     <div>
-      {/* Header */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">API Keys</h1>
-          <p className="mt-0.5 text-sm text-muted-foreground">
+          <h1 className="display-sm text-[var(--ink)]">API Keys</h1>
+          <p className="mt-0.5 text-body-sm text-[var(--body)]">
             Manage keys for CI and programmatic access.
           </p>
         </div>
@@ -100,34 +95,33 @@ export default function APIKeysPage() {
         </Button>
       </div>
 
-      {/* Keys table - desktop */}
-      <div className="mt-6 hidden sm:block rounded-lg border border-border">
+      <div className="mt-6 hidden sm:block rounded-lg border border-[var(--hairline)] bg-[var(--canvas)] shadow-level-1">
         <table className="w-full text-sm">
           <thead>
-            <tr className="border-b border-border bg-secondary/30">
-              <th className="px-4 py-3 text-left text-xs font-medium text-muted-foreground">
+            <tr className="border-b border-[var(--hairline)] bg-[var(--canvas-soft)]">
+              <th className="px-4 py-3 text-left text-xs font-medium text-[var(--mute)]">
                 Name
               </th>
-              <th className="px-4 py-3 text-left text-xs font-medium text-muted-foreground">
+              <th className="px-4 py-3 text-left text-xs font-medium text-[var(--mute)]">
                 Prefix
               </th>
-              <th className="px-4 py-3 text-left text-xs font-medium text-muted-foreground">
+              <th className="px-4 py-3 text-left text-xs font-medium text-[var(--mute)]">
                 Last used
               </th>
-              <th className="px-4 py-3 text-left text-xs font-medium text-muted-foreground">
+              <th className="px-4 py-3 text-left text-xs font-medium text-[var(--mute)]">
                 Created
               </th>
-              <th className="px-4 py-3 text-right text-xs font-medium text-muted-foreground">
+              <th className="px-4 py-3 text-right text-xs font-medium text-[var(--mute)]">
                 Actions
               </th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-border">
+          <tbody className="divide-y divide-[var(--hairline)]">
             {loading ? (
               <tr>
                 <td
                   colSpan={5}
-                  className="px-4 py-8 text-center text-sm text-muted-foreground"
+                  className="px-4 py-8 text-center text-body-sm text-[var(--mute)]"
                 >
                   Loading...
                 </td>
@@ -136,7 +130,7 @@ export default function APIKeysPage() {
               <tr>
                 <td
                   colSpan={5}
-                  className="px-4 py-8 text-center text-sm text-muted-foreground"
+                  className="px-4 py-8 text-center text-body-sm text-[var(--mute)]"
                 >
                   No API keys yet.
                 </td>
@@ -144,21 +138,21 @@ export default function APIKeysPage() {
             ) : (
               keys.map((k) => (
                 <tr key={k.id}>
-                  <td className="px-4 py-3 font-medium">{k.name}</td>
-                  <td className="px-4 py-3 font-mono text-xs text-muted-foreground">
+                  <td className="px-4 py-3 font-medium text-[var(--ink)]">{k.name}</td>
+                  <td className="px-4 py-3 font-mono text-xs text-[var(--body)]">
                     {k.prefix}...
                   </td>
-                  <td className="px-4 py-3 text-xs text-muted-foreground">
+                  <td className="px-4 py-3 text-xs text-[var(--body)]">
                     {k.last_used ? timeAgo(k.last_used) : "Never"}
                   </td>
-                  <td className="px-4 py-3 text-xs text-muted-foreground">
+                  <td className="px-4 py-3 text-xs text-[var(--body)]">
                     {new Date(k.created_at).toLocaleDateString()}
                   </td>
                   <td className="px-4 py-3 text-right">
                     <Button
                       variant="ghost"
                       size="sm"
-                      className="text-xs text-destructive hover:text-destructive"
+                      className="text-xs text-[var(--error)] hover:text-[var(--error)]"
                       onClick={() => onRevoke(k.id)}
                     >
                       Revoke
@@ -171,36 +165,35 @@ export default function APIKeysPage() {
         </table>
       </div>
 
-      {/* Keys cards - mobile */}
       <div className="mt-6 space-y-3 sm:hidden">
         {loading ? (
-          <div className="rounded-lg border border-border bg-card p-4 text-center text-sm text-muted-foreground">
+          <div className="rounded-lg border border-[var(--hairline)] bg-[var(--canvas)] shadow-level-1 p-4 text-center text-body-sm text-[var(--mute)]">
             Loading...
           </div>
         ) : keys.length === 0 ? (
-          <div className="rounded-lg border border-border bg-card p-4 text-center text-sm text-muted-foreground">
+          <div className="rounded-lg border border-[var(--hairline)] bg-[var(--canvas)] shadow-level-1 p-4 text-center text-body-sm text-[var(--mute)]">
             No API keys yet.
           </div>
         ) : (
           keys.map((k) => (
-            <div key={k.id} className="rounded-lg border border-border bg-card p-4">
+            <div key={k.id} className="rounded-lg border border-[var(--hairline)] bg-[var(--canvas)] shadow-level-1 p-4">
               <div className="flex items-start justify-between">
                 <div className="flex-1 min-w-0">
-                  <p className="font-medium text-sm truncate">{k.name}</p>
-                  <p className="mt-1 font-mono text-xs text-muted-foreground truncate">
+                  <p className="font-medium text-body-sm truncate text-[var(--ink)]">{k.name}</p>
+                  <p className="mt-1 font-mono text-xs text-[var(--body)] truncate">
                     {k.prefix}...
                   </p>
                 </div>
                 <Button
                   variant="ghost"
                   size="sm"
-                  className="ml-2 text-xs text-destructive hover:text-destructive shrink-0"
+                  className="ml-2 text-xs text-[var(--error)] hover:text-[var(--error)] shrink-0"
                   onClick={() => onRevoke(k.id)}
                 >
                   Revoke
                 </Button>
               </div>
-              <div className="mt-3 flex items-center gap-4 text-xs text-muted-foreground">
+              <div className="mt-3 flex items-center gap-4 text-xs text-[var(--body)]">
                 <span>Last used: {k.last_used ? timeAgo(k.last_used) : "Never"}</span>
                 <span>Created: {new Date(k.created_at).toLocaleDateString()}</span>
               </div>
@@ -209,13 +202,12 @@ export default function APIKeysPage() {
         )}
       </div>
 
-      {/* CI usage snippet */}
       <div className="mt-6">
-        <h2 className="text-sm font-medium text-muted-foreground">
+        <h2 className="text-body-sm font-medium text-[var(--mute)]">
           CI Usage
         </h2>
-        <div className="mt-2 relative rounded-lg border border-border bg-card p-4">
-          <pre className="overflow-x-auto font-mono text-xs text-muted-foreground">
+        <div className="mt-2 relative rounded-lg bg-[var(--ink)] p-4">
+          <pre className="overflow-x-auto font-mono text-xs text-white/60">
 {`curl -X POST https://hookrelay.dev/api/v1/endpoints/{id}/run-all \\
   -H "Authorization: Bearer <your-key>" \\
   -d '{"target_url": "https://staging.myapp.com"}'`}
@@ -227,7 +219,6 @@ export default function APIKeysPage() {
         </div>
       </div>
 
-      {/* Create key dialog */}
       <Dialog open={createOpen} onOpenChange={setCreateOpen}>
         <DialogContent>
           <DialogHeader>
@@ -247,7 +238,7 @@ export default function APIKeysPage() {
                 autoFocus
               />
             </div>
-            {error && <p className="text-xs text-destructive">{error}</p>}
+            {error && <p className="text-xs text-[var(--error)]">{error}</p>}
             <div className="flex justify-end gap-2">
               <Button
                 type="button"
@@ -269,7 +260,6 @@ export default function APIKeysPage() {
         </DialogContent>
       </Dialog>
 
-      {/* Raw key display dialog */}
       <Dialog
         open={rawKey !== null}
         onOpenChange={(open) => {
@@ -281,15 +271,15 @@ export default function APIKeysPage() {
             <DialogTitle>Copy your API key</DialogTitle>
           </DialogHeader>
           <div className="space-y-3">
-            <div className="flex items-center gap-2 rounded-lg border border-border bg-card p-3">
-              <code className="flex-1 break-all font-mono text-sm">
+            <div className="flex items-center gap-2 rounded-lg border border-[var(--hairline)] bg-[var(--canvas)] p-3">
+              <code className="flex-1 break-all font-mono text-sm text-[var(--ink)]">
                 {rawKey}
               </code>
               <CopyButton value={rawKey ?? ""} />
             </div>
-            <div className="flex items-start gap-2 rounded-md bg-yellow-500/10 border border-yellow-500/20 px-3 py-2">
-              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-yellow-400" />
-              <p className="text-xs text-yellow-400">
+            <div className="flex items-start gap-2 rounded-md bg-[var(--warning-soft)] border border-[var(--warning)]/20 px-3 py-2">
+              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[var(--warning-deep)]" />
+              <p className="text-xs text-[var(--warning-deep)]">
                 This key will only be shown once. Copy it now.
               </p>
             </div>
