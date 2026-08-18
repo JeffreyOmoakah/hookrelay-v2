@@ -13,13 +13,17 @@ interface ReplayPanelProps {
 export function ReplayPanel({ eventId, sseReplays }: ReplayPanelProps) {
   const [replaysList, setReplaysList] = useState<ReplayResponse[]>([])
   const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
     setLoading(true)
+    setError(null)
     replaysApi
       .list(eventId)
       .then((data) => setReplaysList(data ?? []))
-      .catch(() => {})
+      .catch((err) => {
+        setError(err instanceof Error ? err.message : "Failed to load replays")
+      })
       .finally(() => setLoading(false))
   }, [eventId])
 
@@ -42,6 +46,14 @@ export function ReplayPanel({ eventId, sseReplays }: ReplayPanelProps) {
         <p className="mt-3 text-sm text-[var(--body)]">
           Loading replays...
         </p>
+      </div>
+    )
+  }
+
+  if (error) {
+    return (
+      <div className="flex flex-col items-center justify-center py-12">
+        <p className="text-sm text-[var(--error)]">{error}</p>
       </div>
     )
   }

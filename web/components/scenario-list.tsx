@@ -4,6 +4,7 @@ import { useEffect, useState, useCallback } from "react"
 import { ChevronDown, ChevronRight, Play, Trash2, FlaskConical } from "lucide-react"
 import { scenarios as scenariosApi } from "@/lib/api"
 import { isValidUrl } from "@/lib/validate-url"
+import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -28,6 +29,7 @@ interface ScenarioListProps {
 export function ScenarioList({ endpointId }: ScenarioListProps) {
   const [scenariosList, setScenariosList] = useState<ScenarioResponse[]>([])
   const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
   const [collapsed, setCollapsed] = useState(false)
 
   const [runTargetUrl, setRunTargetUrl] = useState("")
@@ -35,6 +37,7 @@ export function ScenarioList({ endpointId }: ScenarioListProps) {
   const [runDialogId, setRunDialogId] = useState<string | null>(null)
   const [running, setRunning] = useState(false)
   const [runResult, setRunResult] = useState<ScenarioRunResult | null>(null)
+  const [runError, setRunError] = useState<string | null>(null)
 
   const [runAllOpen, setRunAllOpen] = useState(false)
   const [runAllTargetUrl, setRunAllTargetUrl] = useState("")
@@ -44,9 +47,11 @@ export function ScenarioList({ endpointId }: ScenarioListProps) {
 
   const fetchScenarios = useCallback(async () => {
     try {
+      setError(null)
       const data = await scenariosApi.list(endpointId)
       setScenariosList(data ?? [])
-    } catch {
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to load scenarios")
     } finally {
       setLoading(false)
     }
@@ -60,12 +65,14 @@ export function ScenarioList({ endpointId }: ScenarioListProps) {
     if (!runTargetUrl.trim()) return
     setRunning(true)
     setRunResult(null)
+    setRunError(null)
     try {
       const result = await scenariosApi.run(scenarioId, {
         target_url: runTargetUrl.trim(),
       })
       setRunResult(result)
-    } catch {
+    } catch (err) {
+      setRunError(err instanceof Error ? err.message : "Run failed")
     } finally {
       setRunning(false)
     }
@@ -80,7 +87,8 @@ export function ScenarioList({ endpointId }: ScenarioListProps) {
         target_url: runAllTargetUrl.trim(),
       })
       setBulkResult(result)
-    } catch {
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to run all scenarios")
     } finally {
       setRunningAll(false)
     }
@@ -90,12 +98,20 @@ export function ScenarioList({ endpointId }: ScenarioListProps) {
     if (!confirm("Delete this scenario?")) return
     try {
       await scenariosApi.delete(id)
+      toast.success("Scenario deleted")
       await fetchScenarios()
-    } catch {
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to delete scenario")
     }
   }
 
-  if (loading) return null
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center py-8">
+        <div className="h-5 w-5 animate-spin rounded-full border-2 border-[var(--ink)] border-t-transparent" />
+      </div>
+    )
+  }
 
   return (
     <div className="border-t border-[var(--hairline)]">
@@ -113,6 +129,11 @@ export function ScenarioList({ endpointId }: ScenarioListProps) {
 
       {!collapsed && (
         <div className="px-4 pb-3">
+          {error && (
+            <div className="mb-2 rounded-md border border-[var(--error)]/20 bg-[var(--error-soft)] px-3 py-2 text-xs text-[var(--error)]">
+              {error}
+            </div>
+          )}
           {scenariosList.length === 0 ? (
             <p className="py-3 text-center text-xs text-[var(--body)]">
               No scenarios saved yet.
@@ -212,6 +233,9 @@ export function ScenarioList({ endpointId }: ScenarioListProps) {
             >
               {running ? "Running..." : "Run"}
             </Button>
+            {runError && (
+              <p className="text-xs text-[var(--error)]">{runError}</p>
+            )}
             {runResult && (
               <div className="rounded-md border border-[var(--hairline)] bg-[var(--canvas-soft)] px-3 py-2 text-xs">
                 <div className="flex items-center gap-2">

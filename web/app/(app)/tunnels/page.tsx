@@ -9,6 +9,7 @@ import { CLIInstructions } from "@/components/cli-instructions"
 import { ReserveSlugModal } from "@/components/reserve-slug-modal"
 import { tunnels } from "@/lib/api"
 import { useAuth } from "@/hooks/use-auth"
+import { toast } from "sonner"
 import type { TunnelResponse } from "@/types/api"
 
 export default function TunnelsPage() {
@@ -62,6 +63,7 @@ export default function TunnelsPage() {
 
     try {
       await tunnels.revoke(id)
+      toast.success("Tunnel revoked")
       await loadTunnels()
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to revoke tunnel")

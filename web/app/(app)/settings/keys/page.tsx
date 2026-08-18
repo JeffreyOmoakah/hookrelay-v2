@@ -3,6 +3,7 @@
 import { useEffect, useState, useCallback } from "react"
 import { Plus, AlertTriangle } from "lucide-react"
 import { apiKeys as apiKeysApi } from "@/lib/api"
+import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -39,12 +40,15 @@ export default function APIKeysPage() {
   const [error, setError] = useState("")
 
   const [rawKey, setRawKey] = useState<string | null>(null)
+  const [fetchError, setFetchError] = useState<string | null>(null)
 
   const fetchKeys = useCallback(async () => {
     try {
+      setFetchError(null)
       const data = await apiKeysApi.list()
       setKeys(data ?? [])
-    } catch {
+    } catch (err) {
+      setFetchError(err instanceof Error ? err.message : "Failed to load API keys")
     } finally {
       setLoading(false)
     }
@@ -75,8 +79,10 @@ export default function APIKeysPage() {
     if (!confirm("Revoke this API key? This cannot be undone.")) return
     try {
       await apiKeysApi.revoke(id)
+      toast.success("API key revoked")
       await fetchKeys()
-    } catch {
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to revoke key")
     }
   }
 
@@ -94,6 +100,15 @@ export default function APIKeysPage() {
           Create new key
         </Button>
       </div>
+
+      {fetchError && (
+        <div className="mt-4 rounded-md border border-[var(--error)]/20 bg-[var(--error-soft)] p-4">
+          <p className="text-sm text-[var(--error)]">{fetchError}</p>
+          <Button onClick={fetchKeys} variant="outline" size="sm" className="mt-2">
+            Retry
+          </Button>
+        </div>
+      )}
 
       <div className="mt-6 hidden sm:block rounded-lg border border-[var(--hairline)] bg-[var(--canvas)] shadow-level-1">
         <table className="w-full text-sm">

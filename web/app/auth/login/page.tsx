@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import { useRouter } from "next/navigation"
 import Link from "next/link"
 import { auth } from "@/lib/api"
@@ -15,6 +15,10 @@ export default function LoginPage() {
   const [password, setPassword] = useState("")
   const [error, setError] = useState("")
   const [loading, setLoading] = useState(false)
+
+  useEffect(() => {
+    auth.me().then(() => router.replace("/dashboard")).catch(() => {})
+  }, [router])
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault()

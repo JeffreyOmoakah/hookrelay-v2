@@ -19,8 +19,13 @@ export function useSSE(
     const url = `${BASE}/api/v1/endpoints/${endpointId}/stream`
     const es = new EventSource(url, { withCredentials: true })
     esRef.current = es
+    let reconnectAttempts = 0
+    const MAX_RECONNECTS = 5
 
-    es.onopen = () => setConnected(true)
+    es.onopen = () => {
+      setConnected(true)
+      reconnectAttempts = 0
+    }
 
     Object.entries(handlers).forEach(([event, handler]) => {
       es.addEventListener(event, (e: MessageEvent) => {
@@ -33,9 +38,16 @@ export function useSSE(
     })
 
     es.onerror = () => {
+      reconnectAttempts++
+      if (reconnectAttempts > MAX_RECONNECTS) {
+        console.error("[sse] max reconnect attempts reached")
+        es.close()
+        esRef.current = null
+        window.location.href = "/auth/login"
+        return
+      }
+      console.warn(`[sse] connection error, reconnecting (${reconnectAttempts}/${MAX_RECONNECTS})`)
       setConnected(false)
-      // Browser handles reconnection automatically for EventSource
-      console.warn("SSE connection error — browser will reconnect")
     }
 
     return () => {

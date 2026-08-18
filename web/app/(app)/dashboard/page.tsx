@@ -4,6 +4,7 @@ import { useEffect, useState, useCallback } from "react"
 import { Plus, Radio, Zap, Shield, Activity, Search, ArrowUpRight, Webhook } from "lucide-react"
 import { endpoints as endpointsApi } from "@/lib/api"
 import { useAuth } from "@/hooks/use-auth"
+import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -39,13 +40,16 @@ export default function DashboardPage() {
   const [newName, setNewName] = useState("")
   const [creating, setCreating] = useState(false)
   const [error, setError] = useState("")
+  const [fetchError, setFetchError] = useState<string | null>(null)
   const [searchQuery, setSearchQuery] = useState("")
 
   const fetchEndpoints = useCallback(async () => {
     try {
+      setFetchError(null)
       const data = await endpointsApi.list()
       setEndpointsList(data ?? [])
-    } catch {
+    } catch (err) {
+      setFetchError(err instanceof Error ? err.message : "Failed to load endpoints")
     } finally {
       setLoading(false)
     }
@@ -75,8 +79,10 @@ export default function DashboardPage() {
     if (!confirm("Delete this endpoint? This cannot be undone.")) return
     try {
       await endpointsApi.delete(id)
+      toast.success("Endpoint deleted")
       await fetchEndpoints()
-    } catch {
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to delete endpoint")
     }
   }
 
@@ -222,6 +228,13 @@ export default function DashboardPage() {
               <p className="mt-4 text-body-sm text-[var(--mute)]">
                 Loading endpoints...
               </p>
+            </div>
+          ) : fetchError ? (
+            <div className="rounded-md border border-[var(--error)]/20 bg-[var(--error-soft)] p-4">
+              <p className="text-sm text-[var(--error)]">{fetchError}</p>
+              <Button onClick={fetchEndpoints} variant="outline" size="sm" className="mt-2">
+                Retry
+              </Button>
             </div>
           ) : endpointsList.length === 0 ? (
             <EmptyState onCreate={() => setDialogOpen(true)} />

@@ -18,6 +18,8 @@ import { cn } from "@/lib/utils"
 import { useAuth, AuthProvider } from "@/hooks/use-auth"
 import { Button } from "@/components/ui/button"
 import { Separator } from "@/components/ui/separator"
+import { Toaster } from "sonner"
+import { ErrorBoundary } from "@/components/error-boundary"
 import { useState } from "react"
 
 const NAV_ITEMS = [
@@ -38,14 +40,17 @@ export default function AppLayout({
 }) {
   return (
     <AuthProvider>
-      <AppShell>{children}</AppShell>
+      <ErrorBoundary>
+        <AppShell>{children}</AppShell>
+      </ErrorBoundary>
+      <Toaster theme="light" position="bottom-right" />
     </AuthProvider>
   )
 }
 
 function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname()
-  const { user, loading, logout } = useAuth()
+  const { user, loading, networkError, logout } = useAuth()
   const [sidebarOpen, setSidebarOpen] = useState(false)
 
   if (loading) {
@@ -215,7 +220,14 @@ function AppShell({ children }: { children: React.ReactNode }) {
           )}
         </header>
 
-        <main className="flex-1 p-6">{children}</main>
+        <main className="flex-1 p-6">
+          {networkError && (
+            <div className="mb-4 rounded-md border border-[var(--warning)]/20 bg-[var(--warning-soft)] px-4 py-3 text-sm text-[var(--warning-deep)]">
+              Connection lost. Some data may be unavailable.
+            </div>
+          )}
+          {children}
+        </main>
       </div>
     </div>
   )

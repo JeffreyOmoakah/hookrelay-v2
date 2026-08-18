@@ -38,6 +38,7 @@ export default function BillingPage() {
   const { user } = useAuth()
   const [endpointCount, setEndpointCount] = useState(0)
   const [upgrading, setUpgrading] = useState<string | null>(null)
+  const [upgradeError, setUpgradeError] = useState<string | null>(null)
 
   useEffect(() => {
     endpointsApi
@@ -52,12 +53,14 @@ export default function BillingPage() {
 
   async function onUpgrade(planId: string) {
     setUpgrading(planId)
+    setUpgradeError(null)
     try {
       const result = await billing.checkout(planId)
       if (result.url) {
         window.location.href = result.url
       }
-    } catch {
+    } catch (err) {
+      setUpgradeError(err instanceof Error ? err.message : "Failed to create checkout session")
     } finally {
       setUpgrading(null)
     }
@@ -106,6 +109,12 @@ export default function BillingPage() {
           </div>
         </div>
       </div>
+
+      {upgradeError && (
+        <div className="mt-4 rounded-md border border-[var(--error)]/20 bg-[var(--error-soft)] px-3 py-2.5 text-sm text-[var(--error)]">
+          {upgradeError}
+        </div>
+      )}
 
       <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-3">
         {PLANS.map((plan) => {

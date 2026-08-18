@@ -11,11 +11,12 @@ export function useEvents(endpointId: string) {
   const [events, setEvents] = useState<EventResponse[]>([])
   const [loading, setLoading] = useState(true)
   const [hasMore, setHasMore] = useState(true)
+  const [error, setError] = useState<string | null>(null)
   const offsetRef = useRef(0)
 
-  // Initial fetch
   useEffect(() => {
     setLoading(true)
+    setError(null)
     offsetRef.current = 0
     eventsApi
       .list(endpointId, PAGE_SIZE, 0)
@@ -25,7 +26,9 @@ export function useEvents(endpointId: string) {
         setHasMore(list.length >= PAGE_SIZE)
         offsetRef.current = list.length
       })
-      .catch(() => {})
+      .catch((err) => {
+        setError(err instanceof Error ? err.message : "Failed to load events")
+      })
       .finally(() => setLoading(false))
   }, [endpointId])
 
@@ -54,5 +57,5 @@ export function useEvents(endpointId: string) {
     offsetRef.current += list.length
   }, [endpointId])
 
-  return { events, loading, hasMore, loadMore, connected }
+  return { events, loading, hasMore, loadMore, connected, error }
 }
