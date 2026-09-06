@@ -19,17 +19,18 @@ import type {
   ReserveSlugRequest,
 } from "@/types/api"
 
-const BASE = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8080"
+const API_PROXY = "/api/proxy"
 
 async function request<T>(
   path: string,
   options?: RequestInit
 ): Promise<T> {
-  const res = await fetch(`${BASE}${path}`, {
+  const hasBody = options?.body != null
+  const res = await fetch(`${API_PROXY}${path}`, {
     ...options,
     credentials: "include",
     headers: {
-      "Content-Type": "application/json",
+      ...(hasBody ? { "Content-Type": "application/json" } : {}),
       ...options?.headers,
     },
   })
