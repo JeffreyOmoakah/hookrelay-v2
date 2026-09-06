@@ -35,7 +35,7 @@ async function request<T>(
   })
 
   if (res.status === 401) {
-    if (!path.startsWith("/v1/auth")) {
+    if (!path.startsWith("/v1/auth") && path !== "/api/v1/me") {
       window.location.href = "/auth/login"
     }
     throw new Error("Unauthorized")
