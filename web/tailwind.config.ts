@@ -76,6 +76,7 @@ const config: Config = {
         "body-lg": ["18px", { lineHeight: "28px" }],
         "body-md": ["16px", { lineHeight: "24px" }],
         "body-sm": ["14px", { lineHeight: "20px", letterSpacing: "-0.28px" }],
+        "body-sm-strong": ["14px", { lineHeight: "20px", letterSpacing: "-0.28px", fontWeight: "600" }],
         "caption": ["12px", { lineHeight: "16px" }],
         "code": ["13px", { lineHeight: "20px" }],
       },
