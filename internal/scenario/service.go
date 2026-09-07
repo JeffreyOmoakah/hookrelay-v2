@@ -42,7 +42,9 @@ func (s *Service) Create(ctx context.Context, req CreateScenarioRequest) (Scenar
 	}
 
 	payloadBytes, _ := json.Marshal(req.Payload)
-	var headersBytes []byte
+	// scenarios.headers is NOT NULL in the schema — default to an empty JSON
+	// object when the client omits optional headers.
+	headersBytes := []byte("{}")
 	if req.Headers != nil {
 		headersBytes, _ = json.Marshal(req.Headers)
 	}
