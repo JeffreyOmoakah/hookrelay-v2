@@ -339,7 +339,7 @@ export default function LandingPage() {
               GitHub
             </Link>
           </nav>
-          <p className="caption text-[var(--mute)]">&copy; 2025 HookRelay</p>
+          <p className="caption text-[var(--mute)]">© {new Date().getFullYear()} HookRelay</p>
         </div>
       </footer>
     </>
