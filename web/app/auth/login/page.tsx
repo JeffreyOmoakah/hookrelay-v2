@@ -39,9 +39,13 @@ export default function LoginPage() {
     <div className="flex min-h-screen items-center justify-center bg-[var(--canvas-soft)] px-4">
       <div className="w-full max-w-sm">
         <div className="mb-8 text-center">
-          <div className="mx-auto mb-4 flex size-12 items-center justify-center rounded-lg border border-[var(--hairline)] bg-[var(--canvas)] shadow-level-1">
+          <Link
+            href="/"
+            className="mx-auto mb-4 flex size-12 items-center justify-center rounded-lg border border-[var(--hairline)] bg-[var(--canvas)] shadow-level-1 transition-colors hover:border-[var(--hairline-strong)]"
+            aria-label="Back to homepage"
+          >
             <Radio className="size-5 text-[var(--ink)]" />
-          </div>
+          </Link>
           <h1 className="display-sm text-[var(--ink)]">Welcome back.</h1>
           <p className="mt-1 text-body-sm text-[var(--body)]">
             Sign in to your HookRelay account.
