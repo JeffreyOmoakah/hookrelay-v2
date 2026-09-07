@@ -120,6 +120,14 @@ export default function EndpointViewPage() {
 
   const captureUrl = endpoint ? `hookrelay.dev/hooks/${endpoint.slug}` : ""
 
+  // The replay worker can complete before the enqueue response resolves, in
+  // which case the SSE update is dropped (replayResult is still null) and the
+  // inline badge sticks on "Pending..." forever. Prefer the SSE record when we
+  // have one for the replay we're tracking.
+  const liveReplayResult = replayResult
+    ? sseReplays.find((r) => r.id === replayResult.id) ?? replayResult
+    : null
+
   if (endpointError) {
     return (
       <div className="flex flex-1 items-center justify-center p-8">
@@ -144,7 +152,7 @@ export default function EndpointViewPage() {
   }
 
   return (
-    <div className="flex h-[calc(100vh-3.5rem)] flex-col lg:flex-row overflow-hidden">
+    <div className="flex h-[calc(100vh-4rem)] flex-col lg:flex-row overflow-hidden">
       <div className={`flex flex-col border-r border-[var(--hairline)] ${
         selectedEvent ? "hidden lg:flex lg:w-[40%] lg:min-w-[300px]" : "flex-1 lg:flex-none lg:w-[40%] lg:min-w-[300px]"
       }`}>
@@ -318,8 +326,8 @@ export default function EndpointViewPage() {
                     </Button>
                   )}
 
-                  {replayResult && (
-                    <ReplayResultInline result={replayResult} />
+                  {liveReplayResult && (
+                    <ReplayResultInline result={liveReplayResult} />
                   )}
                 </div>
               </TabsContent>
