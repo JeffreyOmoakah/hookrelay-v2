@@ -3,6 +3,19 @@
 import CodeMirror from "@uiw/react-codemirror"
 import { json } from "@codemirror/lang-json"
 import { EditorView } from "@codemirror/view"
+import { HighlightStyle, syntaxHighlighting } from "@codemirror/language"
+import { tags as t } from "@lezer/highlight"
+
+// Dark syntax highlighting — without this the default (light) highlight style
+// renders JSON property names in near-black on the dark background.
+const jsonHighlight = HighlightStyle.define([
+  { tag: t.propertyName, color: "#7dd3fc" },
+  { tag: t.string, color: "#a7f3d0" },
+  { tag: t.number, color: "#fbbf24" },
+  { tag: [t.bool, t.null], color: "#f472b6" },
+  { tag: [t.punctuation, t.bracket, t.brace], color: "#9ca3af" },
+  { tag: t.separator, color: "#9ca3af" },
+])
 
 const darkTheme = EditorView.theme(
   {
@@ -54,7 +67,7 @@ export function PayloadEditor({
       <CodeMirror
         value={value}
         onChange={onChange}
-        extensions={[json(), darkTheme]}
+        extensions={[json(), darkTheme, syntaxHighlighting(jsonHighlight)]}
         editable={!readOnly}
         basicSetup={{
           lineNumbers: true,
