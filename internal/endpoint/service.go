@@ -92,6 +92,7 @@ func (s *Service) List(ctx context.Context, userID pgtype.UUID) ([]EndpointRespo
 			Slug:      r.Slug,
 			Name:      r.Name,
 			CreatedAt: r.CreatedAt.Time,
+			UpdatedAt: r.UpdatedAt.Time,
 		})
 	}
 	return results, nil
@@ -110,6 +111,7 @@ func (s *Service) Get(ctx context.Context, endpointID, userID pgtype.UUID) (Endp
 		Slug:      row.Slug,
 		Name:      row.Name,
 		CreatedAt: row.CreatedAt.Time,
+		UpdatedAt: row.UpdatedAt.Time,
 	}, nil
 }
 
@@ -126,5 +128,6 @@ func toResponse(ep repo.Endpoint) EndpointResponse {
 		Slug:      ep.Slug,
 		Name:      ep.Name,
 		CreatedAt: ep.CreatedAt.Time,
+		UpdatedAt: ep.UpdatedAt.Time,
 	}
 }
