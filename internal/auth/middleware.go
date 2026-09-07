@@ -32,13 +32,14 @@ func (m *Middleware) RequireAuth(next http.Handler) http.Handler {
 		// 2. Validate session against Redis → returns full user from Postgres
 		user, err := m.svc.ValidateSession(r.Context(), cookie.Value)
 		if err != nil {
-			// Clear the dead cookie on the client
+			// Clear the dead cookie on the client — SameSite mirrors
+			// sameSiteMode in handler.go so the browser actually applies it.
 			http.SetCookie(w, &http.Cookie{
 				Name:     "session_id",
 				Value:    "",
 				HttpOnly: true,
-				Secure:   true,
-				SameSite: http.SameSiteNoneMode,
+				Secure:   r.TLS != nil,
+				SameSite: sameSiteMode(r),
 				Path:     "/",
 				MaxAge:   -1,
 			})

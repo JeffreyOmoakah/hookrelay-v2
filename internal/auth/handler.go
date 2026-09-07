@@ -56,13 +56,26 @@ func isSecure(r *http.Request) bool {
 	return r.Header.Get("X-Forwarded-Proto") == "https"
 }
 
+// sameSiteMode returns the correct SameSite attribute for the session cookie.
+// Browsers reject SameSite=None cookies without the Secure flag, which would
+// silently break sessions when the backend is served over plain HTTP (local
+// development). In that case fall back to Lax — all browser API traffic goes
+// through the same-origin Next.js proxy, and localhost↔localhost SSE counts
+// as same-site, so cross-site sending is not required.
+func sameSiteMode(r *http.Request) http.SameSite {
+	if isSecure(r) {
+		return http.SameSiteNoneMode
+	}
+	return http.SameSiteLaxMode
+}
+
 func setSessionCookie(w http.ResponseWriter, r *http.Request, sessionID string) {
 	http.SetCookie(w, &http.Cookie{
 		Name:     "session_id",
 		Value:    sessionID,
 		HttpOnly: true,
 		Secure:   isSecure(r),
-		SameSite: http.SameSiteNoneMode,
+		SameSite: sameSiteMode(r),
 		Path:     "/",
 		MaxAge:   int(sessionTTL.Seconds()),
 	})
@@ -110,7 +123,7 @@ func (h *handler) Logout(w http.ResponseWriter, r *http.Request) {
 		Value:    "",
 		HttpOnly: true,
 		Secure:   isSecure(r),
-		SameSite: http.SameSiteNoneMode,
+		SameSite: sameSiteMode(r),
 		Path:     "/",
 		MaxAge:   -1,
 	})
