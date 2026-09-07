@@ -4,3 +4,9 @@ cookies.txt
 # environment / secrets
 .env
 .env.backup*
+*.env.local.bak
+# build artifacts
+agent
+server
+# tooling
+.freebuff/
