@@ -3,7 +3,7 @@
 import { useState, useEffect, useRef } from "react"
 
 const COMMAND_LINES = [
-  "$ curl -X POST https://hookrelay.dev/hooks/abc123xyz \\",
+  "curl -X POST https://hookrelay.dev/hooks/abc123xyz \\",
   `  -d '{"type":"payment.failed","amount":5000}'`,
 ]
 
@@ -69,7 +69,7 @@ export function TypewriterTerminal() {
               {i === 0 ? (
                 <>
                   <span className="select-none text-[var(--cyan)]">$&nbsp;</span>
-                  <span className="text-white/60">{line.slice(2)}</span>
+                  <span className="text-white/60">{line}</span>
                 </>
               ) : (
                 <span className="text-white/60">{line}</span>
