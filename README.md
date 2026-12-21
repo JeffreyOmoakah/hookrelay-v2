@@ -100,6 +100,7 @@ flowchart LR
 ### Run the server locally
 
 ```bash
+cp .env.example .env
 docker compose up -d
 
 export DATABASE_URL='postgres://hookrelay:postgres@localhost:5432/hookrelay?sslmode=disable'
